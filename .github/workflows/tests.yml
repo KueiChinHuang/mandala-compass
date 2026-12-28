@@ -1,4 +1,5 @@
 # Checks the types and runs every test on each pull request, and again when it changes.
+# It can only read this repository: it has no secrets, and it can't publish or change anything.
 name: Tests
 on:
   pull_request:
@@ -16,7 +17,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: npm ci --ignore-scripts
+      - run: npm ci --ignore-scripts # the exact versions in package-lock.json, and none of their own scripts
+      - run: npm audit # stops if a package has a known security problem
       - run: sudo apt-get update && sudo apt-get install -y poppler-utils
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps chromium firefox webkit
       - run: npm test
+      - run: node tests/run.ts firefox webkit

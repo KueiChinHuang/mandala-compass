@@ -1,12 +1,26 @@
-# Once a month, one pull request with newer versions of the publishing steps, if there are any.
+# Once a month, one pull request with newer versions of the steps on GitHub, and one with newer packages, if there are any.
+# A new version waits a week first, because a harmful one is usually found within days.
 version: 2
 updates:
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: monthly
+    cooldown:
+      default-days: 7
     groups:
       publishing:
         patterns: ['*']
     commit-message:
       prefix: ci
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      packages:
+        patterns: ['*']
+    commit-message:
+      prefix: chore
