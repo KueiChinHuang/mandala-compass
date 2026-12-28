@@ -8,9 +8,9 @@ for(const [id,end] of [['pdf','.pdf'],['pen',' with room to write.pdf'],['png','
 await p.fill('#title','慢慢來 🌱 my year');await p.waitForTimeout(100);const [n,f]=await get('json');ok(n,n===`慢慢來 🌱 my year ${when}.json`);
 await p.reload();await p.setInputFiles('#file',{name:n,mimeType:'application/json',buffer:fs.readFileSync(f)});await p.waitForTimeout(400);ok('opens again',await p.inputValue('#title')==='慢慢來 🌱 my year');
 if(zone==='America/Toronto'){const T={'':'My Mandala','   ':'My Mandala','///':'My Mandala','...':'My Mandala','Work/life: 50\\50?':'Work life 50 50','a\nb\tc':'a b c','.hidden':'hidden','CON':'CON','\u202Egnp.exe':'gnp.exe','👨‍👩‍👧 home':'👨‍👩‍👧 home','\ud800x':'x','नमस्ते':'नमस्ते','Été':'Été'};
-const names=await p.evaluate(async([ts,at])=>{const {fileName}=await import('/file.js');return ts.map(t=>fileName(t,'pdf','',new Date(at)))},[Object.keys(T),'2026-12-28T22:49:29Z']);
+const names=await p.evaluate(async([ts,at])=>{const {fileName}=await import(new URL('file.js',document.baseURI));return ts.map(t=>fileName(t,'pdf','',new Date(at)))},[Object.keys(T),'2026-12-28T22:49:29Z']);
 Object.values(T).forEach((w,i)=>ok('title '+JSON.stringify(Object.keys(T)[i])+' -> '+names[i],names[i]===`${w} ${when}.pdf`));
-const long=await p.evaluate(async()=>{const {fileName}=await import('/file.js');return['a'.repeat(20000),'門'.repeat(500),'👨‍👩‍👧'.repeat(300),'word '.repeat(99)].map(t=>fileName(t,'pdf',' with room to write',new Date(2026,0,2,3,4)))});
+const long=await p.evaluate(async()=>{const {fileName}=await import(new URL('file.js',document.baseURI));return['a'.repeat(20000),'門'.repeat(500),'👨‍👩‍👧'.repeat(300),'word '.repeat(99)].map(t=>fileName(t,'pdf',' with room to write',new Date(2026,0,2,3,4)))});
 for(const n of long){fs.writeFileSync(OUT+''+n,'x');fs.unlinkSync(OUT+''+n);ok(`long ${Buffer.byteLength(n)} bytes ${n.slice(-48)}`,Buffer.byteLength(n)<=240&&/\S 2026-01-02 03\.04 with room to write\.pdf$/.test(n)&&!n.includes('\ufffd')&&!/\u200d /.test(n))}}
 await c.close()}
 await b.close();console.log(bad?bad+' FAILED':'ALL OK')})().catch(e=>{console.log('FAIL',e);process.exit(1)});
