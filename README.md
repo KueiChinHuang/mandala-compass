@@ -1,0 +1,52 @@
+# Mandala Compass
+
+*One small step at a time*
+
+A gentle sheet to fill in, for a life, a year or a single project. Put a word or an idea in the middle, name the areas around it, and leave room for small steps in each one. Empty spaces are welcome.
+
+**Open it here: https://kueichinhuang.github.io/mandala-compass/**
+
+## What you can do
+
+- Write in the sheet, and move areas and small titles around.
+- Choose colours and lettering that feel like you.
+- Download it as a PDF, an image, a drawing or plain text, or as a PDF with extra room for your pen.
+- Save your page as a JSON file, and open it again whenever you'd like to come back.
+
+## Your words stay with you
+
+Nothing you write is stored or sent anywhere. There are no accounts, cookies or tracking. Your words stay in the open page and clear when you close it, so download a JSON file if you want to continue later.
+
+## Run it on your own computer
+
+The page is plain files in `site/`, with nothing to build. With [Node.js](https://nodejs.org) installed:
+
+```
+npm start
+```
+
+Then open http://localhost:8123/.
+
+## Run the tests
+
+The tests open the page in Chromium and use it like a person would. Some of them read the PDFs with [Poppler](https://poppler.freedesktop.org)'s command line tools, so install those first (`brew install poppler` on a Mac, `sudo apt install poppler-utils` on Ubuntu).
+
+```
+npm install
+npx playwright install chromium
+npm test
+```
+
+To run only some of them, add their names: `npm test -- full pen`.
+
+## What is where
+
+- `site/`: the page. Names and words are in `settings.js`, colours in `themes.js`, lettering in `letterings.js`, and the example in `example.json`.
+- `tests/`: the tests.
+- `tools/`: how the font files were made.
+
+Every change to `site/` on the `main` branch is published to the page above.
+
+## Licence
+
+© 2026 Doris Huang. Free to use and share under the [MIT licence](LICENSE). The fonts and libraries made by others keep their own licences, which are listed in [site/LICENSE.txt](site/LICENSE.txt).

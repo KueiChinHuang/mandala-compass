@@ -1,0 +1,71 @@
+// The JSON file: what it looks like, and careful reading of one.
+import { DEFAULT_TITLE, WORD, START_CENTRE, START_PROMPTS } from './settings.js';
+import { DEFAULT_LETTERING, letteringOf } from './letterings.js';
+import { DEFAULT_THEME, themeOf } from './themes.js';
+
+// APP marks the JSON files. It is not the name people see: keep it, or files made earlier no longer open.
+const APP = 'mandala-worksheet', VERSION = 6, LONGEST = 20000;
+
+export const blank = () => ({
+  theme: DEFAULT_THEME,
+  lettering: DEFAULT_LETTERING,
+  title: '',
+  centre: START_CENTRE,
+  prompts: [...START_PROMPTS],
+  areas: Array.from({ length: 8 }, () => ({ name: '', free: false, freeText: '', items: Array(8).fill('') })),
+});
+// The sheet with some of its words taken away. The colours and the lettering always stay.
+//   actions  what is written in the cells and free spaces; prompts  the shared titles; everything  all words
+const actionsCleared = areas => areas.map(a => ({ ...a, freeText: '', items: Array(8).fill('') }));
+export const CLEAR = {
+  actions: doc => ({ ...doc, areas: actionsCleared(doc.areas) }),
+  prompts: doc => ({ ...doc, prompts: Array(8).fill('') }),
+  everything: doc => ({ ...blank(), theme: doc.theme, lettering: doc.lettering, centre: '', prompts: Array(8).fill('') }),
+};
+// Whether there is anything of the person's own in it. The starting prompts and the style are not.
+export const hasWords = doc => !!(doc.title.trim() || (doc.centre !== START_CENTRE && doc.centre.trim())
+  || doc.prompts.some((t, i) => t.trim() && t !== START_PROMPTS[i])
+  || doc.areas.some(a => a.name.trim() || a.freeText.trim() || a.items.some(t => t.trim())));
+export const write = doc => JSON.stringify({ app: APP, version: VERSION, theme: doc.theme, lettering: doc.lettering, title: doc.title, centre: doc.centre, prompts: doc.prompts, areas: doc.areas }, null, 2);
+
+// The whole chart as Markdown that makes sense on its own, for giving to an AI or keeping as notes.
+export function markdown(doc) {
+  const safe = t => t.replace(/\r\n?/g, '\n').replace(/[\\*`<]/g, '\\$&').replace(/^(\s*)#/gm, '$1\\#').trim();
+  const line = t => safe(t).replace(/\s*\n\s*/g, ' ');
+  const out = [`# ${line(doc.title) || DEFAULT_TITLE}`,
+    `This is a mandala compass: one word or idea in the centre, 8 areas around it, and the same 8 ${WORD.many} in every area with my own actions under them. Anything left open is open on purpose.`,
+    `**In the centre:** ${line(doc.centre) || 'left open'}`];
+  doc.areas.forEach((a, i) => {
+    out.push(`## Area ${i + 1}: ${line(a.name) || 'no name yet'}`);
+    if (a.free) { out.push(safe(a.freeText) || 'Free space, left open.'); return; }
+    const list = [], open = [];
+    a.items.forEach((t, k) => {
+      const head = line(doc.prompts[k]), text = safe(t).replace(/\n/g, '\n  ');
+      if (text) list.push(head ? `- **${head}${/[?!:.…？！：。]$/.test(head) ? '' : ':'}** ${text}` : `- ${text}`);
+      else if (head) open.push(`- ${head}`);
+    });
+    if (list.length) out.push(list.join('\n'));
+    if (open.length) out.push(`Left open:\n\n${open.join('\n')}`);
+    else if (!list.length) out.push('Left open.');
+  });
+  return out.join('\n\n') + '\n';
+}
+
+// Returns a clean document, or throws an Error whose message is meant for the person.
+export function read(text) {
+  let d;
+  try { d = JSON.parse(text.replace(/^\uFEFF/, '')); } catch { throw new Error('This file won’t open here. It may not be a JSON file, or part of it may be missing.'); }
+  if (!d || typeof d !== 'object' || d.app !== APP) throw new Error('This file seems to come from somewhere else. Please choose a JSON file you downloaded here.');
+  if (Number.isInteger(d.version) && d.version > VERSION) throw new Error('This file comes from a newer version of this page. To open it, reload the page and try again. Reloading clears what’s here, so download it first if you want to keep it.');
+  const str = v => typeof v === 'string' && v.length <= LONGEST;
+  const eight = v => Array.isArray(v) && v.length === 8 && v.every(str);
+  if (d.version < 6) d.lettering = DEFAULT_LETTERING; // letterings came with version 6
+  if (d.version < 5) d.theme = DEFAULT_THEME; // colour themes came with version 5
+  if (d.version < 3) d.title = ''; // the title came with version 3
+  if (d.version === 1) d.prompts = Array(8).fill(''); // version 1 had no shared titles
+  // versions 1 to 3 also kept a colour for each area; it is left out, because colours belong to places
+  const good = Number.isInteger(d.version) && d.version >= 1 && str(d.theme) && str(d.lettering) && str(d.title) && eight(d.prompts) && str(d.centre) && Array.isArray(d.areas) && d.areas.length === 8 && d.areas.every(a =>
+    a && str(a.name) && typeof a.free === 'boolean' && str(a.freeText) && eight(a.items));
+  if (!good) throw new Error('Part of this file seems to be missing, so it won’t open here. If you have an earlier copy, please try that one.');
+  return { theme: themeOf(d.theme).id, lettering: letteringOf(d.lettering).id, title: d.title, centre: d.centre, prompts: [...d.prompts], areas: d.areas.map(a => ({ name: a.name, free: a.free, freeText: a.freeText, items: [...a.items] })) };
+}

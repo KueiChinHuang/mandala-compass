@@ -1,0 +1,14 @@
+{
+  "name": "mandala-compass",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A gentle 9 by 9 mandala sheet to fill in, one small step at a time",
+  "license": "MIT",
+  "scripts": {
+    "start": "node tests/serve.js",
+    "test": "node tests/run.js"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
+}

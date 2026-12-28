@@ -1,0 +1,75 @@
+// The colour themes. To add one, add one entry to THEMES: the page, PDF, PNG, SVG and JSON all read it from here.
+//
+// A theme colours places on the chart, never the words, so moving an area doesn't move a colour.
+//   areas   one for each of the 8 places, in reading order:
+//             strong  the area's name        light  the cells you write in
+//             text    on both of them        edge   an outline round each cell (optional)
+//             mark    highlights and buttons on the page, never printed (optional, else the same as strong)
+//   centre  light (fill), strong (outline) and text, which the title uses too
+// Keep text at a contrast of 4.5 or more on the strong colour; tests/themes.js checks it.
+
+const areas = rows => rows.map(([strong, light, text]) => ({ strong, light, text }));
+// One colour at three depths: centre, areas, cells
+const oneColour = (id, name, centre, strong, light, text) => ({
+  id, name, row: 'One colour',
+  centre: { light: centre, strong: centre, text },
+  areas: Array(8).fill({ strong, light, text }),
+});
+
+export const THEMES = [
+  {
+    id: 'earthy', name: 'Earthy', row: 'Many colours',
+    centre: { light: '#FBF6EF', strong: '#D3C0AE', text: '#6B4F3D' },
+    areas: areas([
+      ['#CBD5AE', '#F0F3E5', '#4F5A2E'], // sage
+      ['#EDD294', '#FBF4E0', '#76570F'], // wheat
+      ['#EBBFA3', '#FBEEE5', '#844527'], // clay
+      ['#B0D0C5', '#E6F2ED', '#2A5A4D'], // sea
+      ['#E6BAC0', '#FAECEE', '#7F3B48'], // rose
+      ['#B2CCDF', '#E8F1F7', '#2B526D'], // sky
+      ['#CEC0DE', '#F2EDF7', '#554171'], // lilac
+      ['#D5C9B9', '#F4F0EA', '#5B4B38'], // stone
+    ]),
+  },
+  {
+    id: 'sea', name: 'Sea', row: 'Many colours',
+    centre: { light: '#F5F9FA', strong: '#A9C0C8', text: '#34535E' },
+    areas: areas([
+      ['#BFD9D2', '#EEF5F3', '#31534A'],
+      ['#A9CDD0', '#E8F2F2', '#29494C'],
+      ['#B5D3E3', '#EBF3F7', '#284E62'],
+      ['#C9DDC9', '#F0F6F0', '#375837'],
+      ['#A8C2DA', '#E8EFF5', '#27425B'],
+      ['#D6E3E6', '#F4F7F8', '#3B5A61'],
+      ['#BCC6E0', '#EDF0F7', '#33436E'],
+      ['#DCD6C4', '#F6F4EF', '#564E33'],
+    ]),
+  },
+  {
+    id: 'blossom', name: 'Blossom', row: 'Many colours',
+    centre: { light: '#FDF6F5', strong: '#DDBDB9', text: '#6F4244' },
+    areas: areas([
+      ['#F0C6CB', '#FBF0F1', '#7D333C'],
+      ['#F3D3BC', '#FCF3ED', '#6E482D'],
+      ['#E3C1DA', '#F7EEF5', '#6F325F'],
+      ['#F2DFB8', '#FBF6EC', '#67532A'],
+      ['#D3C3E4', '#F3EFF8', '#58377B'],
+      ['#E9B9B4', '#F9ECEB', '#6D322C'],
+      ['#D9DDBD', '#F5F6ED', '#4F542B'],
+      ['#E6CFC6', '#F8F2F0', '#6E4230'],
+    ]),
+  },
+  oneColour('sage', 'Sage', '#A3B37C', '#CBD5AE', '#F0F3E5', '#333A22'),
+  oneColour('sky', 'Sky', '#86ACC8', '#B2CCDF', '#E8F1F7', '#203646'),
+  oneColour('rose', 'Rose', '#D2939C', '#E6BAC0', '#FAECEE', '#512228'),
+  oneColour('stone', 'Stone', '#B8A68F', '#D5C9B9', '#F4F0EA', '#3D3327'),
+  {
+    id: 'paper', name: 'Paper', row: 'One colour',
+    centre: { light: '#FFFFFF', strong: '#8A8178', text: '#4A443E' },
+    areas: Array(8).fill({ strong: '#FFFFFF', light: '#FFFFFF', text: '#4A443E', edge: '#B8B0A6', mark: '#E8E3DC' }),
+  },
+];
+
+export const DEFAULT_THEME = 'earthy';
+// A name this copy doesn't know, such as a theme removed later, gets the default
+export const themeOf = id => THEMES.find(t => t.id === id) ?? THEMES.find(t => t.id === DEFAULT_THEME);

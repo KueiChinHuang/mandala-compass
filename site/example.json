@@ -1,0 +1,140 @@
+{
+  "app": "mandala-worksheet",
+  "version": 6,
+  "theme": "earthy",
+  "lettering": "clean",
+  "title": "An example: a year of ease",
+  "centre": "Live with ease",
+  "prompts": [
+    "Learn",
+    "Read",
+    "Watch",
+    "Listen",
+    "New connection",
+    "Community",
+    "Fun",
+    ""
+  ],
+  "areas": [
+    {
+      "name": "Rest & play",
+      "free": false,
+      "freeText": "",
+      "items": [
+        "",
+        "One novel, just for pleasure",
+        "Frieren: Beyond Journey’s End, under a blanket",
+        "Nothing Much Happens, at bedtime",
+        "Invite someone new to board game night",
+        "The Gifts of Imperfection, over soup",
+        "Dance badly in the kitchen",
+        "Notice one delightful moment a day"
+      ]
+    },
+    {
+      "name": "Friends & community",
+      "free": false,
+      "freeText": "",
+      "items": [
+        "",
+        "Vibe, by Adam Grant",
+        "Little Miss Sunshine with a friend",
+        "The Curiosity Shop, then talk about it",
+        "Learn one neighbour’s name, and say hi again",
+        "Nonviolent Communication, a chapter at a time",
+        "Cook dinner together, even if it burns",
+        "Text one friend I miss"
+      ]
+    },
+    {
+      "name": "Body & movement",
+      "free": false,
+      "freeText": "",
+      "items": [
+        "Continue somatic dance class at my favourite studio",
+        "Valley of Giants, one story at a time",
+        "The Dawn Wall",
+        "For the Love of Climbing, on the way to the rock",
+        "Talk to one new person in somatic dance class, and keep in touch",
+        "A day climbing outside with friends",
+        "Dance like fire, air, water and earth",
+        "Touch rock, breathe, feel at home"
+      ]
+    },
+    {
+      "name": "Learning & curiosity",
+      "free": false,
+      "freeText": "",
+      "items": [
+        "A language class, for the joy of it",
+        "A biography of someone curious",
+        "My Octopus Teacher",
+        "People I (Mostly) Admire, one episode",
+        "Find a language exchange partner, and keep chatting",
+        "",
+        "Learn one song in another language",
+        "Look up one thing I’m curious about, for five minutes"
+      ]
+    },
+    {
+      "name": "Work with meaning",
+      "free": false,
+      "freeText": "",
+      "items": [
+        "Red Teaming LLM Applications, a short course",
+        "Not with a Bug, But with a Sticker",
+        "Coded Bias",
+        "Darknet Diaries, one story",
+        "Meet one person at an OWASP meetup, and stay in touch",
+        "The Developer’s Playbook for Large Language Model Security",
+        "Try to outsmart Gandalf, the AI password game",
+        "Learn one new AI security word"
+      ]
+    },
+    {
+      "name": "Giving back",
+      "free": false,
+      "freeText": "",
+      "items": [
+        "",
+        "Braiding Sweetgrass",
+        "Erin Brockovich",
+        "Kind World, one short story",
+        "Meet one fellow volunteer, and swap numbers",
+        "",
+        "Leave a kind note for a stranger",
+        "Give one hour of my time, when I have the energy for it"
+      ]
+    },
+    {
+      "name": "Home",
+      "free": false,
+      "freeText": "",
+      "items": [
+        "Learn to repot a plant",
+        "Real Simple magazine, from the library",
+        "Soul, on the sofa",
+        "Clutterbug, one episode while tidying",
+        "Swap plant cuttings with a new neighbour, and share how they grow",
+        "",
+        "Rearrange one corner, just to see",
+        "Make one cosy spot to sit"
+      ]
+    },
+    {
+      "name": "Room for surprises",
+      "free": true,
+      "freeText": "Left open on purpose.\n\nSomething lovely may turn up that I can’t plan for.",
+      "items": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    }
+  ]
+}

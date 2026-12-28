@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mandala Compass</title>
+<meta name="claude:search" content="A 9 by 9 mandala chart to fill in: one word or idea in the centre, 8 areas around it, and in each area either an open space or 8 cells under a shared set of small titles, such as Learn or Read. People type, reorder areas and titles, then download a landscape PDF to print, a PNG or SVG image, a Markdown text file for an AI, or a JSON file to continue later. Soft earthy rounded cells in eight colours. Also called a mandala chart, mandalart, Harada chart or lotus blossom, and used as a goal or new year resolution worksheet. Nothing typed is stored.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div>
+    <h1>Mandala Compass</h1>
+    <p id="tagline">One small step at a time</p>
+  </div>
+  <div class="actions" role="group" aria-label="Your file">
+    <button id="import-json" title="Opens a JSON file you downloaded here">Open file</button>
+    <div class="menu" id="more-wrap">
+      <button id="more" aria-label="More" title="More" aria-expanded="false" aria-controls="more-menu">⋯</button>
+      <div id="more-menu" class="list" role="group" aria-label="More" hidden>
+        <button id="more-import"><b>Open file</b><span>A JSON file you downloaded here</span></button>
+        <button id="more-clear"><b>Clear</b><span>Actions, prompts or everything</span></button>
+      </div>
+    </div>
+    <div class="menu">
+      <button id="export" class="main" aria-expanded="false" aria-controls="export-menu">Download</button>
+      <div id="export-menu" class="list" role="group" aria-label="Choose a file type" hidden>
+        <h3>Keep working later</h3>
+        <button id="export-json"><b>Save my page (JSON)</b><span>Open it here again anytime</span></button>
+        <h3>On paper or iPad</h3>
+        <div class="sized">
+          <button id="export-pdf"><b>Whole sheet (PDF)</b><span>Bigger words, easy to read</span></button>
+          <div id="paper" role="group" aria-label="Paper size for the whole sheet"><button id="letter" aria-pressed="true">Letter</button><button id="a4" aria-pressed="false">A4</button></div>
+        </div>
+        <button id="export-pen"><b>Room for your pen (PDF)</b><span>Smaller words, more open space. Zoom in or print it any size. What you’ve typed comes along.</span></button>
+        <h3>Share or reuse</h3>
+        <button id="export-png"><b>Image (PNG)</b><span>To share, or use as a wallpaper</span></button>
+        <button id="export-svg"><b>Drawing (SVG)</b><span>Sharp at any size</span></button>
+        <button id="export-md"><b>Text for your AI (Markdown)</b><span>Also reads well as plain notes</span></button>
+      </div>
+    </div>
+    <input id="file" type="file" accept=".json,application/json" hidden>
+  </div>
+  <div id="guide">
+    <p>Take your time. Start in the middle with a word or an idea, then name the areas around it. <span class="links"><button id="example" class="link">See an example</button> <button id="why" class="link">Why these prompts?</button></span></p>
+    <p>What you write stays only on this page, and clears when you close it. To come back to it later, download a JSON file.</p>
+  </div>
+</header>
+<div class="bar">
+  <div class="mine" role="group" aria-label="Your steps">
+    <button id="undo" class="quiet" title="Undo" aria-label="Undo" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4 3.5 8l4 4M4 8h7.5a4.5 4.5 0 0 1 0 9H8"/></svg><span>Undo</span></button>
+    <button id="redo" class="quiet" title="Redo" aria-label="Redo" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m12.5 4 4 4-4 4M16 8H8.5a4.5 4.5 0 0 0 0 9H12"/></svg><span>Redo</span></button>
+    <button id="clear-open" class="quiet"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 16.5 3.6 12.1a1.6 1.6 0 0 1 0-2.2l6.3-6.3a1.6 1.6 0 0 1 2.2 0l4.3 4.3a1.6 1.6 0 0 1 0 2.2L10 16.5M6.7 6.8l6.5 6.5M7 16.5h9.5"/></svg><span>Clear</span></button>
+  </div>
+  <div id="tools"></div>
+  <div id="look"><button id="style" title="Colours and lettering" aria-label="Style: colours and lettering" aria-expanded="false"><span>Style</span></button></div>
+</div>
+<main id="app"></main>
+<!-- The words at the bottom. Plain paragraphs: edit them freely, nothing else depends on the words. -->
+<footer id="about">
+  <h2>A compass, not a checklist</h2>
+  <p>This sheet is here to help you find what matters to you, and take small steps closer to it. It works for a life, a year or a single project.</p>
+  <p>The steps can be very small. They can simply be things that bring you joy: one book, one walk, one message to a friend. Little by little, they can add up to a life that feels like yours.</p>
+  <p>You don’t have to fill every cell, or finish what you write. An empty space isn’t something you missed. It’s room to breathe. And if something stops feeling like you, change it. You can always find your direction again.</p>
+  <h2 id="why-title" tabindex="-1">Why these prompts?</h2>
+  <p>They’re the small doors I use for my own year: something to learn, read, watch or listen to, someone new, people to share it with, and a little fun. The same ones wait in every area, so you never have to start from an empty box. They’re only a beginning. Change them, move them, or clear them.</p>
+  <h2>Where this comes from</h2>
+  <p>In high school, Shohei Ohtani filled in a sheet like this one. Around his baseball dream he also made room for character and luck, with small things like picking up litter and reading books. The format grew from Japanese mandala charts, which place one idea at the centre and let everything else unfold around it.</p>
+  <p>An independent project, not connected to Shohei Ohtani or the makers of those charts.</p>
+  <p>© 2026 Doris Huang. Free to use and share under the MIT licence.</p>
+</footer>
+<div id="toast" role="status" hidden><span></span><button aria-label="Close this message">Close</button></div>
+<div id="live" class="unseen" aria-live="polite"></div>
+<dialog id="ask" aria-labelledby="ask-title" aria-describedby="ask-text">
+  <h2 id="ask-title"></h2>
+  <p id="ask-text"></p>
+  <div class="row"><button id="ask-no">Keep this page</button><button id="ask-yes" class="main"></button></div>
+</dialog>
+<dialog id="clear" aria-labelledby="clear-title" aria-describedby="clear-text">
+  <h2 id="clear-title">What would you like to clear?</h2>
+  <p id="clear-text">Your colours and lettering stay. Undo can bring your words back while this page stays open.</p>
+  <div class="choices">
+    <button id="clear-actions"><b>Clear the actions</b><span>The title, centre, area names and prompts stay</span></button>
+    <button id="clear-prompts"><b>Clear the prompts</b><span>Everything else you’ve written stays in its place</span></button>
+    <button id="clear-everything"><b>Clear everything</b><span>A completely open sheet, without prompts</span></button>
+  </div>
+  <div class="row"><button id="clear-stay">Stay here</button></div>
+</dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>
