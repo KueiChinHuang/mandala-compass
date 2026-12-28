@@ -5,5 +5,7 @@ const SITE = path.join(__dirname, '../site/');
 const OUT = path.join(__dirname, 'out/'); // not kept in Git
 const BASE = process.env.BASE || 'http://localhost:8123/'; // set BASE to test a published page
 fs.mkdirSync(OUT, { recursive: true });
-fs.writeFileSync(OUT + 'sample.json', JSON.stringify(require('./sample.js')));
+// Put in place in one go, because tests that run side by side read it too
+fs.writeFileSync(`${OUT}sample-${process.pid}.json`, JSON.stringify(require('./sample.js')));
+fs.renameSync(`${OUT}sample-${process.pid}.json`, `${OUT}sample.json`);
 module.exports = { chromium, SITE, OUT, BASE };
