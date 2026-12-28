@@ -1,9 +1,11 @@
 // The letterings for the sheet. To add one, put two font files in fonts/, with their licence, and add one entry here.
-// tests/cov.py then lists which characters the files hold. The page, PDF, PNG, SVG and JSON all read it from here.
+// tools/coverage.py then lists which characters the files hold. The page, PDF, PNG, SVG and JSON all read it from here.
 //   regular, bold  file names in fonts/, without .ttf
 //   extra          a line round each bold letter, as a part of its size, for a font whose bold is hardly bolder (optional)
 // Characters a font doesn't have, such as Chinese or emoji, come from the fonts the page already uses.
-export const LETTERINGS = [
+export interface Lettering { id: string; name: string; regular: string; bold: string; extra?: number }
+
+export const LETTERINGS: Lettering[] = [
   { id: 'clean', name: 'Clean', regular: 'DMSans-Regular', bold: 'DMSans-SemiBold' },
   { id: 'soft', name: 'Soft', regular: 'Nunito-Regular', bold: 'Nunito-SemiBold', extra: 0.03 },
   { id: 'airy', name: 'Airy', regular: 'MandalaRound-Regular', bold: 'MandalaRound-SemiBold' }, // Quicksand, renamed as its licence asks
@@ -16,4 +18,4 @@ export const LETTERINGS = [
 
 export const DEFAULT_LETTERING = 'clean';
 // A name this copy doesn't know gets the default
-export const letteringOf = id => LETTERINGS.find(l => l.id === id) ?? LETTERINGS.find(l => l.id === DEFAULT_LETTERING);
+export const letteringOf = (id: string): Lettering => LETTERINGS.find(l => l.id === id) ?? LETTERINGS.find(l => l.id === DEFAULT_LETTERING)!;

@@ -425,7 +425,7 @@ This undoes every change to files in `site/fonts/` that you haven't committed, s
 2. Run the tests with `npm test`.
 3. Follow [CONTRIBUTING.md](../CONTRIBUTING.md) to commit. Changes to `site/` go live once they are on `main`.
 
-A new lettering also needs its licence in `site/fonts/` and an entry in [`src/letterings.js`](../src/letterings.js).
+A new lettering also needs its licence in `site/fonts/` and an entry in [`src/letterings.ts`](../src/letterings.ts).
 
 ## 9. When something goes wrong
 
