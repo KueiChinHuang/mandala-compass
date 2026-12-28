@@ -1,35 +1,15 @@
 import { APP_NAME, CREDIT, PLACES, WORD, CENTRE_PLACEHOLDER, DEFAULT_TITLE, BLANK_HINT } from './settings.js';
 import { LETTERINGS, letteringOf } from './letterings.js';
 import { THEMES, themeOf } from './themes.js';
-import { blank, CLEAR, fileName, hasWords, LONGEST, markdown, read, write } from './file.js';
+import { blank, CLEAR, fileName, LONGEST, markdown, read, write } from './file.js';
 import { closePanel, isOpen, openPanel } from './popover.js';
+import { $, dots, el, grow, tint, TONES } from './dom.js';
+import { store, Word } from './store.js';
 
-const $ = id => document.getElementById(id);
 const app = $('app');
-let doc = blank();
-const exported = new Set([write(doc)]); // every state that is also in a JSON file, and the blank page
-let sel = { area: null, item: null }; // what the controls act on
-let open = null;                  // the one area shown on its own, or null for the whole chart
-let tab = 'areas';                // phones: 'areas' or 'prompts'
-let wide = null;                  // the full chart, or the phone layout
-
-const el = (tag, props = {}, ...kids) => {
-  const n = document.createElement(tag);
-  for (const [k, v] of Object.entries(props)) {
-    if (k === 'on') for (const [e, f] of Object.entries(v)) n.addEventListener(e, f);
-    else if (k === 'data') Object.assign(n.dataset, v);
-    else if (k in n && k !== 'style') n[k] = v;
-    else n.setAttribute(k, v);
-  }
-  n.append(...kids.filter(x => x != null));
-  return n;
-};
-// A tinted part of the page points at the colours of its place; paintTheme() says what those are.
-const TONES = ['strong', 'light', 'text', 'name', 'action', 'prompt', 'edge', 'mark'];
-const tint = (n, place) => { for (const k of TONES) n.style.setProperty(`--${k}`, `var(--${place}-${k})`); return n; };
 const tintCentre = n => tint(n, 'centre');
 function paintTheme() {
-  const { areas, centre } = themeOf(doc.theme);
+  const { areas, centre } = themeOf(store.doc.theme);
   for (const [place, c] of Object.entries({ ...areas, centre }))
     for (const k of TONES) document.documentElement.style.setProperty(`--${place}-${k}`, c[k] ?? (k === 'mark' ? c.strong : 'transparent'));
 }
@@ -40,53 +20,20 @@ for (const l of LETTERINGS)
     document.fonts.add(new FontFace(`Sheet ${l.id}`, `url(${new URL(`fonts/${file}.ttf`, import.meta.url)})`, { weight, display: 'swap' }));
 let lettered = null;
 function paintLettering() {
-  if (lettered === doc.lettering) return;
-  lettered = doc.lettering;
+  if (lettered === store.doc.lettering) return;
+  lettered = store.doc.lettering;
   const f = family(letteringOf(lettered)), now = lettered;
   document.documentElement.style.setProperty('--lettering', f);
   document.documentElement.style.setProperty('--extra', `${letteringOf(lettered).extra ?? 0}em`);
   // widths differ, so fit the text again once the font is here
-  Promise.all(['400', '600'].map(w => document.fonts.load(`${w} 16px ${f}`))).catch(() => {}).then(() => { if (wide && now === doc.lettering) fitAll(); });
+  Promise.all(['400', '600'].map(w => document.fonts.load(`${w} 16px ${f}`))).catch(() => {}).then(() => { if (store.wide && now === store.doc.lettering) fitAll(); });
 }
-const title = i => doc.areas[i].name.trim() || `Area ${i + 1}`;
-const Word = WORD.one[0].toUpperCase() + WORD.one.slice(1);
-const promptName = k => doc.prompts[k].trim() || `${Word} ${k + 1}`;
-const changed = () => hasWords(doc) && !exported.has(write(doc));
-let example = null; // the example sheet as it was opened; until it is changed, there is nothing of the person's own in it
-const written = () => hasWords(doc) && write(doc) !== example;
-const say = t => { $('live').textContent = ''; setTimeout(() => { $('live').textContent = t; }, 30); };
-
-// ---------- Undo ----------
-let current = write(doc), lastField = null, lastTime = 0;
-const past = [], future = [];
-// Call after every change. Typing in one field without a pause counts as one step.
-function log(fieldId = null) {
-  const now = write(doc);
-  if (now === current) return;
-  if (!fieldId || fieldId !== lastField || Date.now() - lastTime > 1200) past.push(current);
-  if (past.length > 200) past.shift();
-  future.length = 0;
-  current = now; lastField = fieldId; lastTime = Date.now();
-}
-function travel(from, to, word) {
-  if (!from.length) return;
-  to.push(current);
-  current = from.pop(); lastField = null;
-  doc = read(current);
-  const id = document.activeElement?.id;
-  sel = { area: null, item: null };
-  render();
-  $(id)?.focus({ preventScroll: true });
-  say(word);
-}
-const undo = () => travel(past, future, 'Undone');
-const redo = () => travel(future, past, 'Redone');
-$('undo').onclick = undo;
-$('redo').onclick = redo;
+$('undo').onclick = () => store.undo();
+$('redo').onclick = () => store.redo();
 addEventListener('keydown', e => {
   if (!(e.ctrlKey || e.metaKey) || e.altKey || e.isComposing || document.querySelector('dialog[open]')) return;
   const k = e.key.toLowerCase();
-  if (k === 'z' || k === 'y') { e.preventDefault(); if (k === 'y' || e.shiftKey) redo(); else undo(); }
+  if (k === 'z' || k === 'y') { e.preventDefault(); if (k === 'y' || e.shiftKey) store.redo(); else store.undo(); }
 });
 
 let toastTimer;
@@ -112,42 +59,12 @@ function ask(head, text, yes) {
 }
 
 // ---------- Moving ----------
-// The two trade places, so the rest of the chart stays where it is.
-function swapAreas(a, b) {
-  if (a === b || b < 0 || b > 7) return;
-  const x = doc.areas;
-  [x[a], x[b]] = [x[b], x[a]];
-  sel = { area: b, item: null };
-  if (open !== null) open = open === a ? b : open === b ? a : open;
-  log();
-  render();
-  say(`${title(b)} is now in place ${b + 1} of 8`);
-}
-// A title is shared, so it moves in every area and takes what is written under it along.
-function swapPrompts(area, a, b) {
-  if (a === b || b < 0 || b > 7) return;
-  for (const x of [doc.prompts, ...doc.areas.map(r => r.items)]) [x[a], x[b]] = [x[b], x[a]];
-  sel = { area, item: b };
-  log();
-  render();
-  say(`${promptName(b)} moved to place ${b + 1} of 8 in every area`);
-}
-const moveBy = (area, item, d) => (item === null ? swapAreas(area, area + d) : swapPrompts(area, item, item + d));
+const moveBy = (area, item, d) => store.swap(area, item, (item ?? area) + d);
 
-function setFree(i, on) {
-  doc.areas[i].free = on;
-  log();
-  sel = { area: i, item: null };
-  render();
-  say(on ? 'Free space on. What you wrote is kept.' : 'Free space off. What you wrote is back.');
-}
-
-const DOTS = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="5" cy="3" r="1.5"/><circle cx="11" cy="3" r="1.5"/><circle cx="5" cy="8" r="1.5"/><circle cx="11" cy="8" r="1.5"/><circle cx="5" cy="13" r="1.5"/><circle cx="11" cy="13" r="1.5"/></svg>';
-const GROW = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9 2h5v5h-1.7V4.9L9.6 7.6 8.4 6.4l2.7-2.7H9zM7 14H2V9h1.7v2.1l2.7-2.7 1.2 1.2-2.7 2.7H7z"/></svg>';
 function grip(area, item, twin = '') {
-  const what = item === null ? title(area) : `${promptName(item)} in every area`;
+  const what = item === null ? store.title(area) : `${store.promptName(item)} in every area`;
   const b = el('button', { type: 'button', className: 'grip', id: `grip-${area}-${item ?? 'name'}${twin}`, 'aria-label': `Move ${what}. Drag, use the arrow keys, or select it for buttons.`, title: item === null ? 'Drag to move, or click for buttons' : 'Drag to move in every area, or click for buttons' });
-  b.innerHTML = DOTS; // fixed drawing, no typed text
+  b.append(dots());
   b.addEventListener('keydown', e => {
     const d = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[e.key];
     if (!d) return;
@@ -157,7 +74,7 @@ function grip(area, item, twin = '') {
     $(item === null ? `grip-${to}-name${twin}` : `grip-${area}-${to}`)?.focus();
   });
   b.addEventListener('pointerdown', e => drag(e, b, area, item));
-  b.addEventListener('click', () => { if (wide && !dragged) { if (isOpen(b)) closePanel(true); else openMoves(b, area, item, twin); } });
+  b.addEventListener('click', () => { if (store.wide && !dragged) { if (isOpen(b)) closePanel(true); else openMoves(b, area, item, twin); } });
   return b;
 }
 
@@ -171,7 +88,7 @@ function openMoves(b, area, item, twin, want = 0) {
     const to = item === null ? [area + d, null] : [area, item + d];
     openMoves($(`grip-${to[0]}-${to[1] ?? 'name'}${twin}`), ...to, twin, d);
   } } });
-  const box = el('div', { className: 'pop moving', role: 'group', 'aria-label': `Move ${item === null ? title(area) : promptName(item)}` },
+  const box = el('div', { className: 'pop moving', role: 'group', 'aria-label': `Move ${item === null ? store.title(area) : store.promptName(item)}` },
     el('span', { textContent: item === null ? 'Move this area' : 'Move in every area' }), btn(-1, '← Earlier'), btn(1, 'Later →'));
   const sheet = app.querySelector('.sheet');
   sheet.append(box);
@@ -207,7 +124,7 @@ function drag(e, handle, area, item) {
       if (Math.hypot(m.clientX - x0, m.clientY - y0) < 5) return;
       dragged = true; closePanel();
       chip = tint(el('div', { className: 'chip' }), area ?? 0);
-      chip.textContent = item === null ? title(area) : promptName(item);
+      chip.textContent = item === null ? store.title(area) : store.promptName(item);
       document.body.append(chip);
       paint(from, 'lifted', true);
       frame = requestAnimationFrame(tick);
@@ -220,7 +137,7 @@ function drag(e, handle, area, item) {
     cancelAnimationFrame(frame);
     removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', stop); removeEventListener('keydown', key);
     chip?.remove(); paint(from, 'lifted', false); paint(over, 'drop', false);
-    if (drop && over) { const to = +over.dataset.at; item === null ? swapAreas(area, to) : swapPrompts(area, item, to); }
+    if (drop && over) { const to = +over.dataset.at; store.swap(area, item, to); }
     else if (!chip) handle.focus();
   };
   const up = u => { if (u.pointerId === e.pointerId) end(true); };
@@ -238,7 +155,7 @@ function field({ id, of = id.replace(/-twin$/, ''), label, value, oneLine, place
         if (oneLine && /[\r\n]/.test(e.target.value)) e.target.value = e.target.value.replace(/\s*[\r\n]+\s*/g, ' ');
         if (e.target.value.length >= LONGEST) toast('This space is full now, so anything after this point isn’t kept. Another space can hold the rest.', true);
         set(e.target.value);
-        log(e.target.dataset.f);
+        store.typed(e.target.dataset.f);
         for (const t of document.querySelectorAll(`textarea[data-f="${e.target.dataset.f}"]`)) { if (t !== e.target) t.value = e.target.value; fit(t); }
         placeTip();
         after();
@@ -249,12 +166,12 @@ function field({ id, of = id.replace(/-twin$/, ''), label, value, oneLine, place
   });
 }
 const credit = () => el('p', { className: 'credit', textContent: CREDIT });
-const titleField = () => field({ id: 'title', label: 'Title', value: doc.title, oneLine: true, placeholder: DEFAULT_TITLE, set: v => { doc.title = v; }, focus: () => pick(null, null) });
-const centreField = () => field({ id: 'centre', label: 'Centre', value: doc.centre, oneLine: true, placeholder: CENTRE_PLACEHOLDER, set: v => { doc.centre = v; }, focus: () => pick(null, null) });
-const nameField = (i, twin = '') => field({ id: `name-${i}${twin}`, label: `Name of area ${i + 1}`, value: doc.areas[i].name, oneLine: true, placeholder: 'Name this area', set: v => { doc.areas[i].name = v; }, focus: () => pick(i, null) });
+const titleField = () => field({ id: 'title', label: 'Title', value: store.doc.title, oneLine: true, placeholder: DEFAULT_TITLE, set: v => { store.doc.title = v; }, focus: () => pick(null, null) });
+const centreField = () => field({ id: 'centre', label: 'Centre', value: store.doc.centre, oneLine: true, placeholder: CENTRE_PLACEHOLDER, set: v => { store.doc.centre = v; }, focus: () => pick(null, null) });
+const nameField = (i, twin = '') => field({ id: `name-${i}${twin}`, label: `Name of area ${i + 1}`, value: store.doc.areas[i].name, oneLine: true, placeholder: 'Name this area', set: v => { store.doc.areas[i].name = v; }, focus: () => pick(i, null) });
 const PLAIN = 'Write here';
-const invite = k => (!doc.prompts[k].trim() ? BLANK_HINT : wide ? PLAIN : `${PLAIN}, or leave it open`); // what an empty cell says
-const itemField = (i, k) => field({ id: `item-${i}-${k}`, label: `${promptName(k)}, area ${i + 1}`, value: doc.areas[i].items[k], placeholder: invite(k), set: v => { doc.areas[i].items[k] = v; showHint(i, k); }, focus: () => { pick(i, k); showHint(i, k); }, blur: () => app.querySelector('.hint')?.remove() });
+const invite = k => (!store.doc.prompts[k].trim() ? BLANK_HINT : store.wide ? PLAIN : `${PLAIN}, or leave it open`); // what an empty cell says
+const itemField = (i, k) => field({ id: `item-${i}-${k}`, label: `${store.promptName(k)}, area ${i + 1}`, value: store.doc.areas[i].items[k], placeholder: invite(k), set: v => { store.doc.areas[i].items[k] = v; showHint(i, k); }, focus: () => { pick(i, k); showHint(i, k); }, blur: () => app.querySelector('.hint')?.remove() });
 // In a small cell the hint has its own little note under the cell, only while someone is there and hasn't written yet
 function showHint(i, k) {
   app.querySelector('.hint')?.remove();
@@ -267,15 +184,15 @@ function showHint(i, k) {
   note.style.top = `${c.bottom - s.top + 4}px`;
   note.style.left = `${Math.min(c.left - s.left, s.width - note.offsetWidth - 8)}px`;
 }
-const promptField = (i, k) => field({ id: `prompt-${i}-${k}`, of: `prompt-${k}`, label: `${Word} ${k + 1}, the same in every area`, value: doc.prompts[k], oneLine: true, placeholder: WORD.add, set: v => { doc.prompts[k] = v; for (const t of app.querySelectorAll(`[id^=item-][id$="-${k}"]`)) { delete t.dataset.hint; t.placeholder = invite(k); fit(t); } }, focus: () => { pick(i, k); share(i, k); }, blur: unshare });
-const freeField = i => field({ id: `free-${i}`, label: `Free space in area ${i + 1}`, value: doc.areas[i].freeText, placeholder: 'Write anything, or leave it open for your pen', set: v => { doc.areas[i].freeText = v; }, focus: () => pick(i, null) });
+const promptField = (i, k) => field({ id: `prompt-${i}-${k}`, of: `prompt-${k}`, label: `${Word} ${k + 1}, the same in every area`, value: store.doc.prompts[k], oneLine: true, placeholder: WORD.add, set: v => { store.doc.prompts[k] = v; for (const t of app.querySelectorAll(`[id^=item-][id$="-${k}"]`)) { delete t.dataset.hint; t.placeholder = invite(k); fit(t); } }, focus: () => { pick(i, k); share(i, k); }, blur: unshare });
+const freeField = i => field({ id: `free-${i}`, label: `Free space in area ${i + 1}`, value: store.doc.areas[i].freeText, placeholder: 'Write anything, or leave it open for your pen', set: v => { store.doc.areas[i].freeText = v; }, focus: () => pick(i, null) });
 
 // While a shared title is edited, show that it is the same one in every area
 function share(i, k) {
   unshare();
-  if (!wide) return;
+  if (!store.wide) return;
   for (const c of app.querySelectorAll(`[data-kind="prompt"][data-at="${k}"]`)) c.classList.add('shared');
-  if (open === null) return; // the colour shows it on the chart; with one area open, the others are out of sight
+  if (store.open === null) return; // the colour shows it on the chart; with one area open, the others are out of sight
   $(`prompt-${i}-${k}`).parentElement.append(el('div', { className: 'tip', textContent: 'Changes in every area' }));
   placeTip();
 }
@@ -326,7 +243,7 @@ function wordBreaks(t) {
 
 // Shrink long text a little to fit its cell on the full chart
 function fit(t) {
-  if (!wide || !t.closest('.cell')) return;
+  if (!store.wide || !t.closest('.cell')) return;
   const cell = t.parentElement, head = cell.querySelector('.prompt'), t2 = cell.querySelector('textarea:not(.prompt)');
   const middle = cell.matches('.name, .centre, .title');
   const over = () => {
@@ -357,20 +274,12 @@ function fit(t) {
 const fitAll = () => { for (const t of app.querySelectorAll('.cell textarea:not(.prompt)')) fit(t); placeTip(); };
 
 function after() {
-  if (wide) tools(); else preview();
+  if (store.wide) tools(); else preview();
   keep();
 }
 
 // ---------- Style: colours and lettering ----------
-function setStyle(part, id, spoken) { // part: 'theme' or 'lettering'
-  if (doc[part] === id) return;
-  doc[part] = id;
-  log(part);
-  paintTheme(); paintLettering();
-  if (wide) fitAll();
-  keep();
-  say(spoken);
-}
+store.on('style', () => { paintTheme(); paintLettering(); if (store.wide) fitAll(); keep(); });
 // A small chart: the middle and the 8 areas, on the colour of the cells
 function swatch(t) {
   const dot = c => { const i = el('i'); i.style.background = c.strong; i.style.borderColor = c.edge ?? 'transparent'; return i; };
@@ -382,8 +291,8 @@ function swatch(t) {
   return s;
 }
 function openStyle() {
-  const choice = (part, x, look, spoken) => el('button', { type: 'button', id: `${part}-${x.id}`, 'aria-pressed': String(x.id === doc[part]), on: { click: e => {
-    setStyle(part, x.id, spoken);
+  const choice = (part, x, look, spoken) => el('button', { type: 'button', id: `${part}-${x.id}`, 'aria-pressed': String(x.id === store.doc[part]), on: { click: e => {
+    store.setStyle(part, x.id, spoken);
     for (const b of e.currentTarget.closest('.pop').querySelectorAll(`[id^=${part}-]`)) b.setAttribute('aria-pressed', String(b === e.currentTarget));
   } } }, look, x.name);
   const letters = l => { const n = el('span', { className: 'letters', 'aria-hidden': 'true', textContent: 'Aa' }); n.style.fontFamily = family(l); return n; };
@@ -393,55 +302,53 @@ function openStyle() {
     ...row('Lettering', ...LETTERINGS.map(l => choice('lettering', l, letters(l), `${l.name} lettering`))));
   $('look').append(box);
   // on a phone, under the small chart, so it stays in view while the style changes
-  if (!wide) box.style.top = `${app.querySelector('.frame').getBoundingClientRect().bottom - $('look').getBoundingClientRect().top + 6}px`;
+  if (!store.wide) box.style.top = `${app.querySelector('.frame').getBoundingClientRect().bottom - $('look').getBoundingClientRect().top + 6}px`;
   openPanel(style, box, () => box.remove());
-  $(`theme-${doc.theme}`).focus({ preventScroll: true });
-  if (!wide) box.scrollIntoView({ block: 'nearest' });
+  $(`theme-${store.doc.theme}`).focus({ preventScroll: true });
+  if (!store.wide) box.scrollIntoView({ block: 'nearest' });
 }
 // Outside the sheet, because the sheet shows only what the files will show: in the bar, or above the small chart on a phone.
 const style = $('style');
 style.prepend(...[0, 2, 5].map(i => tint(el('i'), i)));
 style.onclick = () => { if (isOpen(style)) closePanel(true); else openStyle(); };
 function placeStyle() {
-  if (wide) document.querySelector('.bar').append($('look')); else app.before($('look'));
+  if (store.wide) document.querySelector('.bar').append($('look')); else app.before($('look'));
 }
 
 // ---------- Full chart ----------
 function pick(area, item) {
-  if (!wide || (sel.area === area && sel.item === item)) return;
-  sel = { area, item };
-  mark(); tools();
+  if (store.wide) store.select(area, item);
 }
+store.on('select', () => { mark(); tools(); });
 function mark() {
-  for (const b of app.querySelectorAll('.block[data-kind]')) b.classList.toggle('sel', +b.dataset.at === sel.area);
+  for (const b of app.querySelectorAll('.block[data-kind]')) b.classList.toggle('sel', +b.dataset.at === store.sel.area);
 }
 function moveArea(i) {
   const b = (d, sign) => el('button', { type: 'button', id: `move-area-${d}`, className: 'arrow', disabled: i + d < 0 || i + d > 7, textContent: sign, title: d < 0 ? 'Earlier' : 'Later', 'aria-label': `Move area ${d < 0 ? 'earlier' : 'later'}`,
     on: { pointerdown: e => { if (e.pointerType === 'mouse') e.preventDefault(); }, click: () => { moveBy(i, null, d); $(`move-area-${d}`)?.focus(); } } });
   return el('span', { className: 'move' }, el('span', { textContent: 'Move' }), b(-1, '←'), b(1, '→'));
 }
-const freeSwitch = i => el('label', { className: 'switch' }, el('input', { type: 'checkbox', role: 'switch', id: 'free-switch', checked: doc.areas[i].free, on: { change: e => { setFree(i, e.target.checked); $('free-switch')?.focus(); } } }), 'Free space');
+const freeSwitch = i => el('label', { className: 'switch' }, el('input', { type: 'checkbox', role: 'switch', id: 'free-switch', checked: store.doc.areas[i].free, on: { change: e => { store.setFree(i, e.target.checked); $('free-switch')?.focus(); } } }), 'Free space');
 let shown;
 // The panel for the selected area, in that area's colour. Only what acts on the area goes here.
 function tools() {
-  const box = $('tools'), { area } = sel;
-  const key = JSON.stringify([area, open, area !== null && [title(area), doc.areas[area].free]]);
+  const box = $('tools'), { area } = store.sel;
+  const key = JSON.stringify([area, store.open, area !== null && [store.title(area), store.doc.areas[area].free]]);
   if (key === shown) return;
   shown = key;
   if (area === null) { box.replaceChildren(); return; }
-  const larger = el('button', { type: 'button', id: 'larger', title: 'Open larger', 'aria-label': 'Open larger', on: { click: () => go(area) } });
-  larger.innerHTML = GROW; // fixed drawing, no typed text
-  larger.append(el('span', { textContent: 'Open larger' }));
+  const larger = el('button', { type: 'button', id: 'larger', title: 'Open larger', 'aria-label': 'Open larger', on: { click: () => store.go(area) } });
+  larger.append(grow(), el('span', { textContent: 'Open larger' }));
   box.replaceChildren(
-    tint(el('div', { className: 'panel', role: 'group', 'aria-label': `Selected area: ${title(area)}` }, el('b', { textContent: title(area), title: title(area) }), freeSwitch(area), ...(open === null ? [larger] : []), moveArea(area)), area));
+    tint(el('div', { className: 'panel', role: 'group', 'aria-label': `Selected area: ${store.title(area)}` }, el('b', { textContent: store.title(area), title: store.title(area) }), freeSwitch(area), ...(store.open === null ? [larger] : []), moveArea(area)), area));
 }
 function block(i, first) {
-  const a = doc.areas[i], one = open !== null;
+  const a = store.doc.areas[i], one = store.open !== null;
   const name = el('div', { className: 'cell name' }, nameField(i));
   if (!one) {
-    const grow = el('button', { type: 'button', id: `grow-${i}`, className: 'grip grow', title: 'Open larger', 'aria-label': `Open ${title(i)} larger`, on: { click: () => go(i) } });
-    grow.innerHTML = GROW; // fixed drawing, no typed text
-    name.append(grow, grip(i, null));
+    const larger = el('button', { type: 'button', id: `grow-${i}`, className: 'grip grow', title: 'Open larger', 'aria-label': `Open ${store.title(i)} larger`, on: { click: () => store.go(i) } });
+    larger.append(grow());
+    name.append(larger, grip(i, null));
   }
   const b = tint(el('div', { className: `block${a.free ? ' free' : ''}`, role: 'group', 'aria-label': `Area ${i + 1}`, data: { kind: 'area', at: i } }), i);
   if (a.free) b.append(name, el('div', { className: 'cell' }, freeField(i)));
@@ -461,25 +368,25 @@ function block(i, first) {
 function drawWide() {
   const sheet = el('div', { className: 'sheet' });
   shown = null;
-  if (open !== null) {
-    sheet.append(el('div', { className: 'chart one' }, block(open, open)));
+  if (store.open !== null) {
+    sheet.append(el('div', { className: 'chart one' }, block(store.open, store.open)));
   } else {
-    const blocks = Array(9), mid = Array(9), first = doc.areas.findIndex(a => !a.free);
+    const blocks = Array(9), mid = Array(9), first = store.doc.areas.findIndex(a => !a.free);
     mid[4] = tintCentre(el('div', { className: 'cell centre' }, centreField()));
-    doc.areas.forEach((a, i) => {
+    store.doc.areas.forEach((a, i) => {
       mid[PLACES[i]] = tint(el('div', { className: 'cell name', data: { kind: 'area', at: i } }, nameField(i, '-twin'), grip(i, null, '-twin')), i);
       blocks[PLACES[i]] = block(i, first);
     });
     blocks[4] = el('div', { className: 'block', role: 'group', 'aria-label': 'Centre' }, ...mid);
     sheet.append(tintCentre(el('div', { className: 'cell title' }, titleField())), el('div', { className: 'chart' }, ...blocks), credit());
   }
-  app.replaceChildren(...(open === null ? [] : [steps(`Area ${open + 1} of 8`, 'Whole chart')]), el('div', { className: 'frame' }, sheet));
+  app.replaceChildren(...(store.open === null ? [] : [steps(`Area ${store.open + 1} of 8`, 'Whole chart')]), el('div', { className: 'frame' }, sheet));
   mark(); tools(); fitAll();
 }
 // Back to everything, and on to the next area
 function steps(heading, back) {
-  const b = (id, t, to, off) => el('button', { type: 'button', id, textContent: t, disabled: !!off, on: { click: () => go(to) } });
-  return el('div', { className: 'row steps' }, b('back', back, null), el('h2', { id: 'edit-title', tabIndex: -1, textContent: heading }), el('span', {}, b('prev', 'Previous', open - 1, open === 0), ' ', b('next', 'Next', open + 1, open === 7)));
+  const b = (id, t, to, off) => el('button', { type: 'button', id, textContent: t, disabled: !!off, on: { click: () => store.go(to) } });
+  return el('div', { className: 'row steps' }, b('back', back, null), el('h2', { id: 'edit-title', tabIndex: -1, textContent: heading }), el('span', {}, b('prev', 'Previous', store.open - 1, store.open === 0), ' ', b('next', 'Next', store.open + 1, store.open === 7)));
 }
 
 // ---------- Small screens ----------
@@ -488,77 +395,74 @@ function preview() {
   if (!chart) return;
   const div = (cls, text) => el('div', { className: `cell ${cls}`, dir: 'auto', textContent: text });
   const blocks = Array(9), mid = Array(9);
-  $('preview-title').textContent = doc.title.trim() || DEFAULT_TITLE;
-  mid[4] = tintCentre(div('centre', doc.centre));
-  doc.areas.forEach((a, i) => {
+  $('preview-title').textContent = store.doc.title.trim() || DEFAULT_TITLE;
+  mid[4] = tintCentre(div('centre', store.doc.centre));
+  store.doc.areas.forEach((a, i) => {
     mid[PLACES[i]] = tint(div('name', a.name), i);
-    const b = tint(el('button', { type: 'button', id: `see-${i}`, className: `block${a.free ? ' free' : ''}${open === i ? ' on' : ''}`, 'aria-label': `Edit ${title(i)}`, on: { click: () => go(i) } }), i);
+    const b = tint(el('button', { type: 'button', id: `see-${i}`, className: `block${a.free ? ' free' : ''}${store.open === i ? ' on' : ''}`, 'aria-label': `Edit ${store.title(i)}`, on: { click: () => store.go(i) } }), i);
     if (a.free) b.append(div('name', a.name), div('', a.freeText));
-    else { const c = Array(9); c[4] = div('name', a.name); PLACES.forEach((p, k) => { c[p] = div('item', a.items[k]); if (doc.prompts[k].trim()) c[p].prepend(el('b', { textContent: doc.prompts[k] })); }); b.append(...c); }
+    else { const c = Array(9); c[4] = div('name', a.name); PLACES.forEach((p, k) => { c[p] = div('item', a.items[k]); if (store.doc.prompts[k].trim()) c[p].prepend(el('b', { textContent: store.doc.prompts[k] })); }); b.append(...c); }
     blocks[PLACES[i]] = b;
   });
-  blocks[4] = el('button', { type: 'button', id: 'see-centre', className: 'block', 'aria-label': 'All areas', on: { click: () => go(null, 'areas') } }, ...mid);
+  blocks[4] = el('button', { type: 'button', id: 'see-centre', className: 'block', 'aria-label': 'All areas', on: { click: () => store.go(null, 'areas') } }, ...mid);
   chart.replaceChildren(...blocks);
 }
-function go(i, show = tab) {
-  const from = open;
-  open = i; tab = show;
-  sel = { area: i ?? from, item: null };
-  render();
-  if (wide) {
+store.on('go', from => {
+  const i = store.open;
+  if (store.wide) {
     if (i === null) $(`grow-${from}`)?.focus({ preventScroll: true }); else $('edit-title').focus({ preventScroll: true });
     app.scrollIntoView({ block: 'start' });
   } else {
-    const h = i === null ? $(`tab-${tab}`) : $('edit-title');
+    const h = i === null ? $(`tab-${store.tab}`) : $('edit-title');
     h.focus({ preventScroll: true });
     (i === null ? h.parentElement : h.closest('.steps')).scrollIntoView({ block: 'start' });
   }
-}
+});
 function upDown(i, k) {
-  const at = k ?? i, what = k === null ? title(i) : promptName(k);
+  const at = k ?? i, what = k === null ? store.title(i) : store.promptName(k);
   const b = (d, sign, word) => el('button', { type: 'button', id: `go-${i}-${k ?? 'name'}-${d}`, disabled: at + d < 0 || at + d > 7, textContent: sign, 'aria-label': `Move ${what} ${word}`,
     on: { click: () => { moveBy(i, k, d); $(k === null ? `go-${i + d}-name-${d}` : `go-${i}-${k + d}-${d}`)?.focus(); } } });
   return el('div', { className: 'moves' }, b(-1, '↑', 'up'), b(1, '↓', 'down'));
 }
 function drawNarrow() {
   const edit = el('section', { className: 'edit' });
-  if (open === null) {
-    const t = (id, text) => el('button', { type: 'button', id: `tab-${id}`, role: 'tab', 'aria-selected': String(tab === id), 'aria-controls': 'tab-panel', tabIndex: tab === id ? 0 : -1, textContent: text, on: { click: () => go(null, id) } });
-    const panel = el('div', { id: 'tab-panel', className: 'edit', role: 'tabpanel', 'aria-labelledby': `tab-${tab}` });
-    edit.append(el('div', { className: 'tabs', role: 'tablist', on: { keydown: e => { if (/^Arrow(Left|Right)$/.test(e.key)) go(null, tab === 'areas' ? 'prompts' : 'areas'); } } }, t('areas', 'Your areas'), t('prompts', `Your ${WORD.many}`)), panel);
-    if (tab === 'areas') {
+  if (store.open === null) {
+    const t = (id, text) => el('button', { type: 'button', id: `tab-${id}`, role: 'tab', 'aria-selected': String(store.tab === id), 'aria-controls': 'tab-panel', tabIndex: store.tab === id ? 0 : -1, textContent: text, on: { click: () => store.go(null, id) } });
+    const panel = el('div', { id: 'tab-panel', className: 'edit', role: 'tabpanel', 'aria-labelledby': `tab-${store.tab}` });
+    edit.append(el('div', { className: 'tabs', role: 'tablist', on: { keydown: e => { if (/^Arrow(Left|Right)$/.test(e.key)) store.go(null, store.tab === 'areas' ? 'prompts' : 'areas'); } } }, t('areas', 'Your areas'), t('prompts', `Your ${WORD.many}`)), panel);
+    if (store.tab === 'areas') {
       panel.append(el('h2', { textContent: 'Title' }), el('div', { className: 'field' }, titleField()), el('h2', { textContent: 'Centre' }), el('div', { className: 'field' }, centreField()), el('h2', { textContent: '8 areas' }),
-        ...doc.areas.map((a, i) => tint(el('div', { className: 'card name', data: { kind: 'area', at: i } }, grip(i, null), nameField(i), upDown(i, null),
-          el('button', { type: 'button', id: `open-${i}`, className: 'open', textContent: a.free ? 'Open its free space' : 'Write in this area', 'aria-label': `Open ${title(i)}`, on: { click: () => go(i) } })), i)));
+        ...store.doc.areas.map((a, i) => tint(el('div', { className: 'card name', data: { kind: 'area', at: i } }, grip(i, null), nameField(i), upDown(i, null),
+          el('button', { type: 'button', id: `open-${i}`, className: 'open', textContent: a.free ? 'Open its free space' : 'Write in this area', 'aria-label': `Open ${store.title(i)}`, on: { click: () => store.go(i) } })), i)));
     } else {
       panel.append(el('p', { className: 'note', textContent: 'The same in every area. When one moves, what you wrote under it moves too.' }),
-        ...doc.prompts.map((_, k) => el('div', { className: 'card plain', data: { kind: 'prompt', at: k } }, grip(null, k), promptField(null, k), upDown(null, k))));
+        ...store.doc.prompts.map((_, k) => el('div', { className: 'card plain', data: { kind: 'prompt', at: k } }, grip(null, k), promptField(null, k), upDown(null, k))));
     }
   } else {
-    const i = open, a = doc.areas[i];
+    const i = store.open, a = store.doc.areas[i];
     edit.append(steps(`Area ${i + 1}`, 'All areas'), tint(el('div', { className: 'this-area' }, el('div', { className: 'card name solo' }, nameField(i)), freeSwitch(i)), i));
     if (a.free) { const t = freeField(i); t.className = 'big'; edit.append(tint(el('div', { className: 'card solo' }, t), i)); }
-    else edit.append(...a.items.map((_, k) => tint(el('div', { className: 'card solo' }, doc.prompts[k].trim() ? el('label', { htmlFor: `item-${i}-${k}`, textContent: doc.prompts[k] })
-        : el('button', { type: 'button', id: `add-${k}`, className: 'add', textContent: WORD.add, on: { click: () => { go(null, 'prompts'); $(`prompt-null-${k}`).focus(); } } }), itemField(i, k)), i)),
-      el('button', { type: 'button', id: 'edit-prompts', textContent: `Change or reorder the ${WORD.many}`, on: { click: () => go(null, 'prompts') } }));
+    else edit.append(...a.items.map((_, k) => tint(el('div', { className: 'card solo' }, store.doc.prompts[k].trim() ? el('label', { htmlFor: `item-${i}-${k}`, textContent: store.doc.prompts[k] })
+        : el('button', { type: 'button', id: `add-${k}`, className: 'add', textContent: WORD.add, on: { click: () => { store.go(null, 'prompts'); $(`prompt-null-${k}`).focus(); } } }), itemField(i, k)), i)),
+      el('button', { type: 'button', id: 'edit-prompts', textContent: `Change or reorder the ${WORD.many}`, on: { click: () => store.go(null, 'prompts') } }));
   }
   app.replaceChildren(el('div', { className: 'frame' }, el('div', { className: 'sheet' }, tintCentre(el('div', { className: 'cell title', id: 'preview-title', dir: 'auto' })), el('div', { className: 'chart', id: 'preview' }), credit())), edit);
   preview();
 }
 
 const WIDE = 700;
-function render() {
+store.on('draw', () => {
   const y = scrollY;
   closePanel();
-  wide = innerWidth >= WIDE;
-  app.className = !wide ? 'narrow' : innerWidth < 1000 ? 'wide tall' : 'wide'; // upright tablets get a taller chart
+  store.wide = innerWidth >= WIDE;
+  app.className = !store.wide ? 'narrow' : innerWidth < 1000 ? 'wide tall' : 'wide'; // upright tablets get a taller chart
   paintTheme(); paintLettering();
   placeStyle();
-  if (wide) drawWide(); else drawNarrow();
-  $('about').hidden = !wide && open !== null; // not while writing in one area on a phone
+  if (store.wide) drawWide(); else drawNarrow();
+  $('about').hidden = !store.wide && store.open !== null; // not while writing in one area on a phone
   scrollTo(0, y);
   keep();
-}
+});
 
 // ---------- Files ----------
 function save(filename, blob) {
@@ -568,14 +472,14 @@ function save(filename, blob) {
 }
 
 function exportJSON() {
-  const text = write(doc);
-  save(fileName(doc.title, 'json'), new Blob([text], { type: 'application/json' }));
-  exported.add(text);
+  const text = store.text;
+  save(fileName(store.doc.title, 'json'), new Blob([text], { type: 'application/json' }));
+  store.markSaved(text);
   toast('Your JSON file is ready. Open it here whenever you’d like to come back.');
 }
 
 function exportMarkdown() {
-  save(fileName(doc.title, 'md'), new Blob([markdown(doc)], { type: 'text/markdown' }));
+  save(fileName(store.doc.title, 'md'), new Blob([markdown(store.doc)], { type: 'text/markdown' }));
   toast('Your Markdown file is ready. You can give it to an AI, or keep it as notes.');
 }
 
@@ -587,8 +491,8 @@ async function exportChart(type) { // 'pdf', 'pen' (the PDF with room for handwr
   b.disabled = true; b.textContent = `Making your ${T}…`;
   try {
     const { makePDF, makePicture } = await import('./pdf.js');
-    const copy = structuredClone(doc), r = await (ext === 'pdf' ? makePDF(copy, pen ? 'pen' : paper) : makePicture(copy, type));
-    save(fileName(doc.title, ext, pen ? ' with room to write' : ''), r.blob);
+    const copy = structuredClone(store.doc), r = await (ext === 'pdf' ? makePDF(copy, pen ? 'pen' : paper) : makePicture(copy, type));
+    save(fileName(store.doc.title, ext, pen ? ' with room to write' : ''), r.blob);
     const some = r.small.slice(0, 3).join(', ') + (r.small.length > 3 ? ` and ${r.small.length - 3} more` : '');
     toast(r.small.length ? `Your ${T} is ready, with everything in it. You wrote a lot in ${some}, so the text is smaller there.` : `Your ${T} is ready.`, r.small.length > 0);
   } catch (e) {
@@ -618,8 +522,8 @@ $('export-menu').onclick = e => {
 
 // Takes the place of the whole sheet, as one step that Undo brings back
 function replaceWith(next) {
-  doc = next; exported.add(write(doc)); log(); sel = { area: null, item: null }; open = null;
-  render();
+  store.markSaved(write(next));
+  store.replace(next);
 }
 
 // The example is a JSON file like any other, example.json. To change it, download a new one here and put it in its place.
@@ -627,11 +531,11 @@ $('example').onclick = async () => {
   try {
     const r = await fetch(new URL('example.json', import.meta.url));
     if (!r.ok) throw new Error(r.status);
-    const next = read(await r.text()), had = written();
-    if (had && !await ask('See the example here?', `It takes the place of what you’ve written${changed() ? ', and some of that isn’t in a JSON file yet' : ''}. Undo brings your words back while this page stays open.`, 'See the example')) return;
-    example = write(next);
+    const next = read(await r.text()), had = store.written;
+    if (had && !await ask('See the example here?', `It takes the place of what you’ve written${store.changed ? ', and some of that isn’t in a JSON file yet' : ''}. Undo brings your words back while this page stays open.`, 'See the example')) return;
+    store.example = write(next);
     replaceWith(next);
-    toast(`Here’s one way it can look. ${had ? 'Undo brings your words back.' : `When you’re ready for your own, use the Clear button${wide ? '' : ' in the ⋯ menu'}.`}`);
+    toast(`Here’s one way it can look. ${had ? 'Undo brings your words back.' : `When you’re ready for your own, use the Clear button${store.wide ? '' : ' in the ⋯ menu'}.`}`);
   } catch (e) { console.error(e); toast('The example didn’t open this time. Your page is just as it was.'); }
 };
 
@@ -643,7 +547,7 @@ $('file').onchange = async e => {
   try {
     if (f.size > 5e6) throw new Error('This file is too big to open here. Please choose a JSON file you downloaded here.');
     const next = read(await f.text());
-    if (written() && !await ask('Open this file here?', changed() ? 'It takes the place of what you’ve written, and some of that isn’t in a JSON file yet. You can keep this page and download one first. Undo can also bring your words back while this page stays open.' : 'It takes the place of what’s here now. Undo can bring that back while this page stays open.', 'Open the file')) return;
+    if (store.written && !await ask('Open this file here?', store.changed ? 'It takes the place of what you’ve written, and some of that isn’t in a JSON file yet. You can keep this page and download one first. Undo can also bring your words back while this page stays open.' : 'It takes the place of what’s here now. Undo can bring that back while this page stays open.', 'Open the file')) return;
     replaceWith(next);
     toast('Welcome back. Everything from your file is here.');
   } catch (err) { toast(`${err.message} Your page is just as it was.`, true); }
@@ -652,7 +556,7 @@ $('file').onchange = async e => {
 // Clear: an untouched example gives the first page back. Otherwise people choose what to clear.
 const CLEARED = { actions: 'The actions are cleared.', prompts: `The ${WORD.many} are cleared.`, everything: 'Everything is open now.' };
 $('clear-open').onclick = $('more-clear').onclick = () => {
-  if (write(doc) !== example) { $('clear').showModal(); $('clear-stay').focus({ preventScroll: true }); $('clear').scrollTop = 0; return; }
+  if (store.text !== store.example) { $('clear').showModal(); $('clear-stay').focus({ preventScroll: true }); $('clear').scrollTop = 0; return; }
   replaceWith(blank());
   toast('A fresh page, ready for your own words.');
 };
@@ -661,21 +565,19 @@ $('clear').onclick = e => {
   if (!what) return;
   $('clear').close();
   if (what === 'stay') return;
-  const next = CLEAR[what](doc);
-  if (write(next) === write(doc)) { toast('There was nothing to clear there. Your page is just as it was.'); return; }
-  doc = next; log();
-  if (what === 'everything') { sel = { area: null, item: null }; open = null; }
-  render(); keep();
+  const next = CLEAR[what](store.doc);
+  if (write(next) === store.text) { toast('There was nothing to clear there. Your page is just as it was.'); return; }
+  store.replace(next, what === 'everything');
   toast(`${CLEARED[what]} Undo brings your words back.`);
 };
 
-addEventListener('beforeunload', e => { if (changed()) { e.preventDefault(); e.returnValue = true; } });
+addEventListener('beforeunload', e => { if (store.changed) { e.preventDefault(); e.returnValue = true; } });
 
 function keep() {
-  const name = doc.title.trim();
+  const name = store.doc.title.trim();
   document.title = name ? `${name} – ${APP_NAME}` : APP_NAME; // what the browser tab says
-  $('undo').disabled = !past.length;
-  $('redo').disabled = !future.length;
+  $('undo').disabled = !store.canUndo;
+  $('redo').disabled = !store.canRedo;
 }
 
 // iPhones and iPads zoom in on small text fields; this stops that and still allows pinching.
@@ -687,14 +589,14 @@ addEventListener('resize', () => {
   closePanel();
   if (innerWidth === width) return;
   width = innerWidth;
-  if ((innerWidth >= WIDE) !== wide) {
+  if ((innerWidth >= WIDE) !== store.wide) {
     const id = document.activeElement?.id;
-    render();
+    store.draw();
     $(id)?.focus();
-  } else if (wide) { app.classList.toggle('tall', innerWidth < 1000); fitAll(); }
+  } else if (store.wide) { app.classList.toggle('tall', innerWidth < 1000); fitAll(); }
 });
 
 paintPaper();
 document.querySelector('h1').textContent = APP_NAME;
-render();
-document.fonts?.ready.then(() => wide && fitAll());
+store.draw();
+document.fonts?.ready.then(() => store.wide && fitAll());
