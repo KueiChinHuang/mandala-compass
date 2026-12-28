@@ -1,10 +1,15 @@
 import { APP_NAME, CREDIT, PLACES, WORD, CENTRE_PLACEHOLDER, DEFAULT_TITLE, BLANK_HINT } from './settings.js';
 import { LETTERINGS, letteringOf } from './letterings.js';
 import { THEMES, themeOf } from './themes.js';
-import { blank, CLEAR, fileName, LONGEST, markdown, read, write } from './file.js';
+import { LONGEST } from './file.js';
 import { closePanel, isOpen, openPanel } from './popover.js';
 import { $, dots, el, grow, tint, TONES } from './dom.js';
 import { store, Word } from './store.js';
+import { openExample, openFile } from './opening.js';
+import { toast } from './parts/toast-message.js';
+import './parts/clear-dialog.js';
+import './parts/download-menu.js';
+import './parts/history-buttons.js';
 
 const app = $('app');
 const tintCentre = n => tint(n, 'centre');
@@ -28,36 +33,6 @@ function paintLettering() {
   // widths differ, so fit the text again once the font is here
   Promise.all(['400', '600'].map(w => document.fonts.load(`${w} 16px ${f}`))).catch(() => {}).then(() => { if (store.wide && now === store.doc.lettering) fitAll(); });
 }
-$('undo').onclick = () => store.undo();
-$('redo').onclick = () => store.redo();
-addEventListener('keydown', e => {
-  if (!(e.ctrlKey || e.metaKey) || e.altKey || e.isComposing || document.querySelector('dialog[open]')) return;
-  const k = e.key.toLowerCase();
-  if (k === 'z' || k === 'y') { e.preventDefault(); if (k === 'y' || e.shiftKey) store.redo(); else store.undo(); }
-});
-
-let toastTimer;
-function toast(text, stay) {
-  $('toast').firstElementChild.textContent = text;
-  $('toast').hidden = false;
-  clearTimeout(toastTimer);
-  if (!stay) toastTimer = setTimeout(() => { $('toast').hidden = true; }, 9000);
-}
-$('toast').lastElementChild.onclick = () => { $('toast').hidden = true; };
-
-function ask(head, text, yes) {
-  $('ask-title').textContent = head; $('ask-text').textContent = text; $('ask-yes').textContent = yes;
-  const d = $('ask');
-  d.showModal();
-  $('ask-no').focus();
-  return new Promise(done => {
-    const end = v => { d.onclose = null; d.close(); done(v); };
-    $('ask-yes').onclick = () => end(true);
-    $('ask-no').onclick = () => end(false);
-    d.onclose = () => done(false);
-  });
-}
-
 // ---------- Moving ----------
 const moveBy = (area, item, d) => store.swap(area, item, (item ?? area) + d);
 
@@ -465,119 +440,21 @@ store.on('draw', () => {
 });
 
 // ---------- Files ----------
-function save(filename, blob) {
-  const url = URL.createObjectURL(blob), a = el('a', { href: url, download: filename });
-  document.body.append(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 60000);
-}
-
-function exportJSON() {
-  const text = store.text;
-  save(fileName(store.doc.title, 'json'), new Blob([text], { type: 'application/json' }));
-  store.markSaved(text);
-  toast('Your JSON file is ready. Open it here whenever you’d like to come back.');
-}
-
-function exportMarkdown() {
-  save(fileName(store.doc.title, 'md'), new Blob([markdown(store.doc)], { type: 'text/markdown' }));
-  toast('Your Markdown file is ready. You can give it to an AI, or keep it as notes.');
-}
-
-let paper = /[-_](US|CA|MX|PH|CL|CO)\b/i.test(navigator.language) ? 'letter' : 'a4'; // the usual one for this person's region
-function paintPaper() { for (const b of $('paper').children) b.setAttribute('aria-pressed', String(b.id === paper)); }
-
-async function exportChart(type) { // 'pdf', 'pen' (the PDF with room for handwriting), 'png' or 'svg'
-  const b = $('export'), pen = type === 'pen', ext = pen ? 'pdf' : type, T = ext.toUpperCase();
-  b.disabled = true; b.textContent = `Making your ${T}…`;
-  try {
-    const { makePDF, makePicture } = await import('./pdf.js');
-    const copy = structuredClone(store.doc), r = await (ext === 'pdf' ? makePDF(copy, pen ? 'pen' : paper) : makePicture(copy, type));
-    save(fileName(store.doc.title, ext, pen ? ' with room to write' : ''), r.blob);
-    const some = r.small.slice(0, 3).join(', ') + (r.small.length > 3 ? ` and ${r.small.length - 3} more` : '');
-    toast(r.small.length ? `Your ${T} is ready, with everything in it. You wrote a lot in ${some}, so the text is smaller there.` : `Your ${T} is ready.`, r.small.length > 0);
-  } catch (e) {
-    console.error(e);
-    toast(`The ${T} didn’t work this time. Your words are still here.${ext !== 'pdf' ? ' Please try again.' : ' You can also use your browser’s Print and choose “Save as PDF”.'}`, true);
-  }
-  b.disabled = false; b.textContent = 'Download';
-}
-
-// The Export menu, and the phone's "More" menu
-for (const id of ['export', 'more']) {
-  const b = $(id), list = $(`${id}-menu`);
-  b.onclick = () => {
-    if (isOpen(b)) { closePanel(true); return; }
-    list.hidden = false;
-    openPanel(b, list, () => { list.hidden = true; });
-    list.querySelector('button').focus();
-  };
-  list.addEventListener('click', e => { if (e.target.closest('button:not([aria-pressed])')) closePanel(true); }, true); // before the choice itself runs
-}
-$('export-menu').onclick = e => {
-  const id = e.target.closest('button')?.id;
-  if (id === 'letter' || id === 'a4') { paper = id; paintPaper(); return; }
-  const type = id?.split('-')[1];
-  if (type === 'json') exportJSON(); else if (type === 'md') exportMarkdown(); else if (type) exportChart(type);
-};
-
-// Takes the place of the whole sheet, as one step that Undo brings back
-function replaceWith(next) {
-  store.markSaved(write(next));
-  store.replace(next);
-}
-
-// The example is a JSON file like any other, example.json. To change it, download a new one here and put it in its place.
-$('example').onclick = async () => {
-  try {
-    const r = await fetch(new URL('example.json', import.meta.url));
-    if (!r.ok) throw new Error(r.status);
-    const next = read(await r.text()), had = store.written;
-    if (had && !await ask('See the example here?', `It takes the place of what you’ve written${store.changed ? ', and some of that isn’t in a JSON file yet' : ''}. Undo brings your words back while this page stays open.`, 'See the example')) return;
-    store.example = write(next);
-    replaceWith(next);
-    toast(`Here’s one way it can look. ${had ? 'Undo brings your words back.' : `When you’re ready for your own, use the Clear button${store.wide ? '' : ' in the ⋯ menu'}.`}`);
-  } catch (e) { console.error(e); toast('The example didn’t open this time. Your page is just as it was.'); }
-};
+$('example').onclick = openExample;
 
 $('import-json').onclick = $('more-import').onclick = () => $('file').click();
-$('file').onchange = async e => {
-  const f = e.target.files[0];
+$('file').onchange = e => {
+  const [file] = e.target.files;
   e.target.value = '';
-  if (!f) return;
-  try {
-    if (f.size > 5e6) throw new Error('This file is too big to open here. Please choose a JSON file you downloaded here.');
-    const next = read(await f.text());
-    if (store.written && !await ask('Open this file here?', store.changed ? 'It takes the place of what you’ve written, and some of that isn’t in a JSON file yet. You can keep this page and download one first. Undo can also bring your words back while this page stays open.' : 'It takes the place of what’s here now. Undo can bring that back while this page stays open.', 'Open the file')) return;
-    replaceWith(next);
-    toast('Welcome back. Everything from your file is here.');
-  } catch (err) { toast(`${err.message} Your page is just as it was.`, true); }
+  if (file) openFile(file);
 };
-
-// Clear: an untouched example gives the first page back. Otherwise people choose what to clear.
-const CLEARED = { actions: 'The actions are cleared.', prompts: `The ${WORD.many} are cleared.`, everything: 'Everything is open now.' };
-$('clear-open').onclick = $('more-clear').onclick = () => {
-  if (store.text !== store.example) { $('clear').showModal(); $('clear-stay').focus({ preventScroll: true }); $('clear').scrollTop = 0; return; }
-  replaceWith(blank());
-  toast('A fresh page, ready for your own words.');
-};
-$('clear').onclick = e => {
-  const what = e.target.closest('button')?.id.slice('clear-'.length);
-  if (!what) return;
-  $('clear').close();
-  if (what === 'stay') return;
-  const next = CLEAR[what](store.doc);
-  if (write(next) === store.text) { toast('There was nothing to clear there. Your page is just as it was.'); return; }
-  store.replace(next, what === 'everything');
-  toast(`${CLEARED[what]} Undo brings your words back.`);
-};
+$('clear-open').onclick = $('more-clear').onclick = () => document.querySelector('clear-dialog').open();
 
 addEventListener('beforeunload', e => { if (store.changed) { e.preventDefault(); e.returnValue = true; } });
 
 function keep() {
   const name = store.doc.title.trim();
   document.title = name ? `${name} – ${APP_NAME}` : APP_NAME; // what the browser tab says
-  $('undo').disabled = !store.canUndo;
-  $('redo').disabled = !store.canRedo;
 }
 
 // iPhones and iPads zoom in on small text fields; this stops that and still allows pinching.
@@ -596,7 +473,6 @@ addEventListener('resize', () => {
   } else if (store.wide) { app.classList.toggle('tall', innerWidth < 1000); fitAll(); }
 });
 
-paintPaper();
 document.querySelector('h1').textContent = APP_NAME;
 store.draw();
 document.fonts?.ready.then(() => store.wide && fitAll());
