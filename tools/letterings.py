@@ -15,12 +15,11 @@ def go(src,out,wght=None,uni=None,extras=True):
         if r.nameID==4: r.string=out.replace('-',' ')
         if r.nameID==2: r.string=out.split('-')[1]
     f.save(O+out+'.ttf'); u=f['head'].unitsPerEm; h=f['hhea'];g=f['OS/2']
-    import os; c=f.getBestCmap(); print(out,len(c),os.path.getsize(O+out+'.ttf'),u,h.ascent/u,h.descent/u,'x',g.sxHeight/u,'cap',g.sCapHeight/u,'missing',[x for x in 'éèœçŁźžőşİẹ…’“”–—•→✓½€' if ord(x) not in c])
+    c=f.getBestCmap(); print(out,len(c),os.path.getsize(O+out+'.ttf'),u,h.ascent/u,h.descent/u,'x',g.sxHeight/u,'cap',g.sCapHeight/u,'missing',[x for x in 'éèœçŁźžőşİẹ…’“”–—•→✓½€' if ord(x) not in c])
 latin=lambda c: not 0x900<=c<=0x97f and not 0xa8e0<=c<=0xa8ff and not 0x1cd0<=c<=0x1cff and c not in(0x25cc,0x200c,0x200d)
 go('nunito_Nunito.ttf','Nunito-Regular',400);go('nunito_Nunito.ttf','Nunito-SemiBold',600)
 go('lora_Lora.ttf','Lora-Regular',400);go('lora_Lora.ttf','Lora-SemiBold',600)
 go('kalam_Kalam-Regular.ttf','Kalam-Regular',uni=latin);go('kalam_Kalam-Bold.ttf','Kalam-Bold',uni=latin)
-import os
 # Sets every name a font carries. Lora and Quicksand reserve their names, so changed copies need another one.
 def rename(old,new):
     for w in ('Regular','SemiBold'):
