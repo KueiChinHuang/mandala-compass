@@ -8,21 +8,11 @@ export const CENTRE_PLACEHOLDER = 'What’s at the heart of this?'; // shown whi
 // The third level: one set of 8 titles shared by every area. WORD is what the page calls them.
 export const WORD = { one: 'prompt', many: 'prompts', add: 'Add a prompt' }; // add shows where one is still blank
 export const START_PROMPTS = [
-  'Learn', 'Read', 'Watch', 'Listen', 'New connection', 'Community', 'Fun', '',
+  'Take a course or training', 'Read a book or magazine', 'Watch a film or series', 'Listen to a podcast',
+  'Connect with someone new', 'Join a book club or study group with friends', 'Do something fun and playful', '',
 ]; // eight empty strings: start with none
-// What each starting prompt can mean: shown faintly in an empty cell, never in a download.
-// A hint belongs to the words of its prompt, so it moves along with them and stops when they are changed.
-const HINTS = {
-  'Learn': 'a course, a class, a new skill',
-  'Read': 'a book, a magazine, a poem',
-  'Watch': 'a film, a series, a documentary',
-  'Listen': 'a podcast, an album, an audiobook',
-  'New connection': 'someone new to meet, and keep in touch with',
-  'Community': 'a book club, a study group, time with friends',
-  'Fun': 'something playful, just because',
-};
-const ANY_HINT = 'one small step you’d love to take'; // under a blank prompt, or one in people's own words
-export const hintFor = prompt => (Object.hasOwn(HINTS, prompt.trim()) ? HINTS[prompt.trim()] : ANY_HINT);
+// Shown faintly in an empty cell whose prompt is blank, never in a download. A cell with a prompt needs no hint.
+export const BLANK_HINT = 'one small step you’d love to take';
 
 // Position in a 3 x 3 square (0 to 8) of each of the 8 outer places.
 export const PLACES = [0, 1, 2, 3, 5, 6, 7, 8];

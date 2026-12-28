@@ -1,4 +1,4 @@
-import { APP_NAME, CREDIT, PLACES, WORD, CENTRE_PLACEHOLDER, DEFAULT_TITLE, hintFor } from './settings.js';
+import { APP_NAME, CREDIT, PLACES, WORD, CENTRE_PLACEHOLDER, DEFAULT_TITLE, BLANK_HINT } from './settings.js';
 import { LETTERINGS, letteringOf } from './letterings.js';
 import { THEMES, themeOf } from './themes.js';
 import { blank, CLEAR, hasWords, markdown, read, write } from './file.js';
@@ -250,8 +250,9 @@ const credit = () => el('p', { className: 'credit', textContent: CREDIT });
 const titleField = () => field({ id: 'title', label: 'Title', value: doc.title, oneLine: true, placeholder: DEFAULT_TITLE, set: v => { doc.title = v; }, focus: () => pick(null, null) });
 const centreField = () => field({ id: 'centre', label: 'Centre', value: doc.centre, oneLine: true, placeholder: CENTRE_PLACEHOLDER, set: v => { doc.centre = v; }, focus: () => pick(null, null) });
 const nameField = (i, twin = '') => field({ id: `name-${i}${twin}`, label: `Name of area ${i + 1}`, value: doc.areas[i].name, oneLine: true, placeholder: 'Name this area', set: v => { doc.areas[i].name = v; }, focus: () => pick(i, null) });
-const PLAIN = 'Write here'; // in a cell too small for its hint
-const itemField = (i, k) => field({ id: `item-${i}-${k}`, label: `${promptName(k)}, area ${i + 1}`, value: doc.areas[i].items[k], placeholder: hintFor(doc.prompts[k]), set: v => { doc.areas[i].items[k] = v; showHint(i, k); }, focus: () => { pick(i, k); showHint(i, k); }, blur: () => app.querySelector('.hint')?.remove() });
+const PLAIN = 'Write here';
+const invite = k => (!doc.prompts[k].trim() ? BLANK_HINT : wide ? PLAIN : `${PLAIN}, or leave it open`); // what an empty cell says
+const itemField = (i, k) => field({ id: `item-${i}-${k}`, label: `${promptName(k)}, area ${i + 1}`, value: doc.areas[i].items[k], placeholder: invite(k), set: v => { doc.areas[i].items[k] = v; showHint(i, k); }, focus: () => { pick(i, k); showHint(i, k); }, blur: () => app.querySelector('.hint')?.remove() });
 // In a small cell the hint has its own little note under the cell, only while someone is there and hasn't written yet
 function showHint(i, k) {
   app.querySelector('.hint')?.remove();
@@ -264,7 +265,7 @@ function showHint(i, k) {
   note.style.top = `${c.bottom - s.top + 4}px`;
   note.style.left = `${Math.min(c.left - s.left, s.width - note.offsetWidth - 8)}px`;
 }
-const promptField = (i, k) => field({ id: `prompt-${i}-${k}`, of: `prompt-${k}`, label: `${Word} ${k + 1}, the same in every area`, value: doc.prompts[k], oneLine: true, placeholder: WORD.add, set: v => { doc.prompts[k] = v; for (const t of app.querySelectorAll(`[id^=item-][id$="-${k}"]`)) { delete t.dataset.hint; t.placeholder = hintFor(doc.prompts[k]); fit(t); } }, focus: () => { pick(i, k); share(i, k); }, blur: unshare });
+const promptField = (i, k) => field({ id: `prompt-${i}-${k}`, of: `prompt-${k}`, label: `${Word} ${k + 1}, the same in every area`, value: doc.prompts[k], oneLine: true, placeholder: WORD.add, set: v => { doc.prompts[k] = v; for (const t of app.querySelectorAll(`[id^=item-][id$="-${k}"]`)) { delete t.dataset.hint; t.placeholder = invite(k); fit(t); } }, focus: () => { pick(i, k); share(i, k); }, blur: unshare });
 const freeField = i => field({ id: `free-${i}`, label: `Free space in area ${i + 1}`, value: doc.areas[i].freeText, placeholder: 'Write anything, or leave it open for your pen', set: v => { doc.areas[i].freeText = v; }, focus: () => pick(i, null) });
 
 // While a shared title is edited, show that it is the same one in every area
@@ -336,7 +337,7 @@ function fit(t) {
     t2.style.removeProperty('--hint');
     let h = s;
     while (h > 11 && over()) t2.style.setProperty('--hint', `${h = Math.max(11, h - 0.5)}px`);
-    if (cell.clientWidth < 110 || over()) { // too small a cell to read it in: it opens under the cell instead
+    if (hint !== PLAIN && (cell.clientWidth < 110 || over())) { // too small a cell to read it in: it opens under the cell instead
       t2.dataset.hint = hint; t2.placeholder = PLAIN; t2.style.removeProperty('--hint');
     }
   }
