@@ -133,10 +133,9 @@ textarea::placeholder { color: currentColor; opacity: .62; font-weight: 400; fon
 .tip, .pop { font-family: var(--ui); }
 .tip { position: absolute; z-index: 1; pointer-events: none; padding: 1px clamp(4px, .6cqw, 7px); border-radius: 99px; background: rgb(255 255 255 / .72); font-size: clamp(10px, .95cqw, 11px); line-height: 1.45; white-space: nowrap; }
 .one .tip { padding: 2px 10px; font-size: 13px; }
-.wide .cell.shared textarea:not(.prompt)::placeholder { opacity: 0 !important; } /* the note sits there */
 .wide .cell.item textarea:not(.prompt)::placeholder { opacity: 0; }
 .wide .cell.item:hover textarea:not(.prompt)::placeholder, .wide .cell.item textarea:not(.prompt):focus::placeholder { opacity: .62; }
-.hint { position: absolute; z-index: 3; width: max-content; max-width: 210px; padding: 6px 10px; border-radius: 10px; background: #fff; color: #5A4030; box-shadow: 0 0 0 1px #CDBFB1, 0 4px 14px rgb(60 40 20 / .2); font: 14px/1.35 var(--ui); pointer-events: none; }
+.hint { text-wrap: balance; position: absolute; z-index: 3; width: max-content; max-width: 210px; padding: 6px 10px; border-radius: 10px; background: #fff; color: #5A4030; box-shadow: 0 0 0 1px #CDBFB1, 0 4px 14px rgb(60 40 20 / .2); font: 14px/1.35 var(--ui); pointer-events: none; }
 .grow { top: 2px; bottom: auto; cursor: pointer; }
 
 /* what opens on the chart: move buttons beside the dots, and the colour themes */

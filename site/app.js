@@ -49,7 +49,7 @@ function paintLettering() {
 }
 const title = i => doc.areas[i].name.trim() || `Area ${i + 1}`;
 const Word = WORD.one[0].toUpperCase() + WORD.one.slice(1);
-const promptName = k => doc.prompts[k].trim() || `Title ${k + 1}`;
+const promptName = k => doc.prompts[k].trim() || `${Word} ${k + 1}`;
 const changed = () => hasWords(doc) && !exported.has(write(doc));
 let example = null; // the example sheet as it was opened; until it is changed, there is nothing of the person's own in it
 const written = () => hasWords(doc) && write(doc) !== example;
@@ -250,9 +250,8 @@ const credit = () => el('p', { className: 'credit', textContent: CREDIT });
 const titleField = () => field({ id: 'title', label: 'Title', value: doc.title, oneLine: true, placeholder: DEFAULT_TITLE, set: v => { doc.title = v; }, focus: () => pick(null, null) });
 const centreField = () => field({ id: 'centre', label: 'Centre', value: doc.centre, oneLine: true, placeholder: CENTRE_PLACEHOLDER, set: v => { doc.centre = v; }, focus: () => pick(null, null) });
 const nameField = (i, twin = '') => field({ id: `name-${i}${twin}`, label: `Name of area ${i + 1}`, value: doc.areas[i].name, oneLine: true, placeholder: 'Name this area', set: v => { doc.areas[i].name = v; }, focus: () => pick(i, null) });
-const PLAIN = 'Write here';
-const invite = k => hintFor(doc.prompts[k]) ?? (wide ? PLAIN : `${PLAIN}, or leave it open`); // what an empty cell says
-const itemField = (i, k) => field({ id: `item-${i}-${k}`, label: `${promptName(k)}, area ${i + 1}`, value: doc.areas[i].items[k], placeholder: invite(k), set: v => { doc.areas[i].items[k] = v; showHint(i, k); }, focus: () => { pick(i, k); showHint(i, k); }, blur: () => app.querySelector('.hint')?.remove() });
+const PLAIN = 'Write here'; // in a cell too small for its hint
+const itemField = (i, k) => field({ id: `item-${i}-${k}`, label: `${promptName(k)}, area ${i + 1}`, value: doc.areas[i].items[k], placeholder: hintFor(doc.prompts[k]), set: v => { doc.areas[i].items[k] = v; showHint(i, k); }, focus: () => { pick(i, k); showHint(i, k); }, blur: () => app.querySelector('.hint')?.remove() });
 // In a small cell the hint has its own little note under the cell, only while someone is there and hasn't written yet
 function showHint(i, k) {
   app.querySelector('.hint')?.remove();
@@ -265,7 +264,7 @@ function showHint(i, k) {
   note.style.top = `${c.bottom - s.top + 4}px`;
   note.style.left = `${Math.min(c.left - s.left, s.width - note.offsetWidth - 8)}px`;
 }
-const promptField = (i, k) => field({ id: `prompt-${i}-${k}`, of: `prompt-${k}`, label: `${Word} ${k + 1}, the same in every area`, value: doc.prompts[k], oneLine: true, placeholder: WORD.add, set: v => { doc.prompts[k] = v; for (const t of app.querySelectorAll(`[id^=item-][id$="-${k}"]`)) { delete t.dataset.hint; t.placeholder = invite(k); fit(t); } }, focus: () => { pick(i, k); share(i, k); }, blur: unshare });
+const promptField = (i, k) => field({ id: `prompt-${i}-${k}`, of: `prompt-${k}`, label: `${Word} ${k + 1}, the same in every area`, value: doc.prompts[k], oneLine: true, placeholder: WORD.add, set: v => { doc.prompts[k] = v; for (const t of app.querySelectorAll(`[id^=item-][id$="-${k}"]`)) { delete t.dataset.hint; t.placeholder = hintFor(doc.prompts[k]); fit(t); } }, focus: () => { pick(i, k); share(i, k); }, blur: unshare });
 const freeField = i => field({ id: `free-${i}`, label: `Free space in area ${i + 1}`, value: doc.areas[i].freeText, placeholder: 'Write anything, or leave it open for your pen', set: v => { doc.areas[i].freeText = v; }, focus: () => pick(i, null) });
 
 // While a shared title is edited, show that it is the same one in every area
@@ -273,7 +272,8 @@ function share(i, k) {
   unshare();
   if (!wide) return;
   for (const c of app.querySelectorAll(`[data-kind="prompt"][data-at="${k}"]`)) c.classList.add('shared');
-  $(`prompt-${i}-${k}`).parentElement.append(el('div', { className: 'tip', textContent: open !== null ? 'Changes in every area' : app.classList.contains('tall') ? 'Every area' : 'In every area' }));
+  if (open === null) return; // the colour shows it on the chart; with one area open, the others are out of sight
+  $(`prompt-${i}-${k}`).parentElement.append(el('div', { className: 'tip', textContent: 'Changes in every area' }));
   placeTip();
 }
 // The note stays inside the title's own cell, clear of anything written: beside the title, or just under the writing.
@@ -336,7 +336,7 @@ function fit(t) {
     t2.style.removeProperty('--hint');
     let h = s;
     while (h > 11 && over()) t2.style.setProperty('--hint', `${h = Math.max(11, h - 0.5)}px`);
-    if (hint !== PLAIN && (cell.clientWidth < 110 || over())) { // too small a cell to read it in: it opens under the cell instead
+    if (cell.clientWidth < 110 || over()) { // too small a cell to read it in: it opens under the cell instead
       t2.dataset.hint = hint; t2.placeholder = PLAIN; t2.style.removeProperty('--hint');
     }
   }
