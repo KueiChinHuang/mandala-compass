@@ -1,0 +1,6 @@
+{
+  // Node runs the tests and tools as they are, so this only checks their types. Something missing on the page makes a test fail by itself, so null needs no check here.
+  "extends": "../tsconfig.json",
+  "compilerOptions": { "rootDir": "..", "noEmit": true, "strictNullChecks": false, "noUncheckedIndexedAccess": false, "module": "nodenext", "moduleResolution": "nodenext", "types": ["node"], "allowImportingTsExtensions": true },
+  "include": [".", "../tools"]
+}
