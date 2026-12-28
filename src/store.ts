@@ -13,6 +13,7 @@ interface Events {
   style: undefined; // other colours or lettering
   select: undefined; // another area or cell is selected
   saved: undefined; // the sheet is now in a JSON file
+  fit: undefined; // the letters have another width, so the words need to fit again
   go: number | null; // one area was opened or closed; this is the one that was open before
 }
 
@@ -43,6 +44,7 @@ class Store {
     this.events.dispatchEvent(new CustomEvent(event, { detail }));
   }
   draw(): void { this.tell('draw', undefined); }
+  fit(): void { this.tell('fit', undefined); }
 
   // ---------- About the sheet ----------
   title(i: number): string { return this.area(i).name.trim() || `Area ${i + 1}`; }
@@ -118,6 +120,8 @@ class Store {
     if (item !== null) this.swapPrompts(area, item, to);
     else if (area !== null) this.swapAreas(area, to);
   }
+  // Some places on, or back
+  move(area: number | null, item: number | null, by: number): void { this.swap(area, item, (item ?? area ?? 0) + by); }
   setFree(i: number, on: boolean): void {
     this.area(i).free = on;
     this.log();
