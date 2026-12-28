@@ -19,13 +19,14 @@ Nothing you write is stored or sent anywhere. There are no accounts, cookies or 
 
 ## Run it on your own computer
 
-The page is plain files in `site/`, with nothing to build. With [Node.js](https://nodejs.org) installed:
+With [Node.js](https://nodejs.org) installed:
 
 ```
+npm install
 npm start
 ```
 
-Then open http://localhost:8123/.
+Then open http://localhost:8123/. This builds the page into `dist/` first: plain files that work on any website. While you change the scripts, keep `npm run build -- --watch` running in a second window, and reload the page to see each change.
 
 ## Run the tests
 
@@ -41,14 +42,15 @@ To run only some of them, add their names: `npm test -- full pen`.
 
 ## What is where
 
-- `site/`: the page. Names and words are in `settings.js`, colours in `themes.js`, lettering in `letterings.js`, and the example in `example.json`.
+- `src/`: the scripts. Names and words are in `settings`, colours in `themes` and lettering in `letterings`.
+- `site/`: everything else on the page: its words, styles, fonts, libraries, and the example in `example.json`.
 - `tests/`: the tests.
-- `tools/`: how the font files and icons were made.
+- `tools/`: how the page is built, and how the font files and icons were made.
 - `docs/`: tutorials that explain the code. [Reading the Python font tools](docs/python-font-tools.md) starts from zero.
 - [CHANGELOG.md](CHANGELOG.md): what's new, in plain words.
 - [CONTRIBUTING.md](CONTRIBUTING.md): how commits, pull requests and versions work here.
 
-Every change to `site/` on the `main` branch is published to the page above.
+Every change to `src/` or `site/` on the `main` branch is published to the page above.
 
 ## Licence
 

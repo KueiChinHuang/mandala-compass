@@ -252,7 +252,7 @@ python tools/coverage.py
 git status
 ```
 
-Git shows no changes, because the fonts are the same and so is the list. The other half of this code is the function `ranges` in [`site/pdf.js`](../site/pdf.js), which turns the short form back into numbers in the browser.
+Git shows no changes, because the fonts are the same and so is the list. The other half of this code is the function `ranges` in [`src/pdf.js`](../src/pdf.js), which turns the short form back into numbers in the browser.
 
 ## 6. `fonts.py`: make fonts smaller
 
@@ -425,7 +425,7 @@ This undoes every change to files in `site/fonts/` that you haven't committed, s
 2. Run the tests with `npm test`.
 3. Follow [CONTRIBUTING.md](../CONTRIBUTING.md) to commit. Changes to `site/` go live once they are on `main`.
 
-A new lettering also needs its licence in `site/fonts/` and an entry in [`site/letterings.js`](../site/letterings.js).
+A new lettering also needs its licence in `site/fonts/` and an entry in [`src/letterings.js`](../src/letterings.js).
 
 ## 9. When something goes wrong
 

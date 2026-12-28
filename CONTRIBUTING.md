@@ -50,7 +50,7 @@ Not `update files`, `fixes`, or `feat: new names, clearer hints and README`.
 1. Run the tests: `npm test`. The [README](README.md) explains how to set them up.
 2. If people would notice the change, add a line in plain words to [CHANGELOG.md](CHANGELOG.md), in the same commit.
 
-Any change to `site/` on `main` goes live by itself.
+Any change to `src/` or `site/` on `main` goes live by itself.
 
 ## New versions
 

@@ -1,6 +1,6 @@
-// Serves the page on this computer: node tests/serve.js, then open http://localhost:8123/
+// Serves the built page on this computer: npm start, then open http://localhost:8123/
 const http = require('http'), fs = require('fs'), path = require('path');
-const SITE = path.join(__dirname, '../site');
+const SITE = path.join(__dirname, '../dist');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.wasm': 'application/wasm', '.json': 'application/json', '.ttf': 'font/ttf', '.svg': 'image/svg+xml', '.png': 'image/png' };
 const server = http.createServer((req, res) => {
   try {
