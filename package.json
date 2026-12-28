@@ -2,14 +2,20 @@
   "name": "mandala-compass",
   "version": "1.0.0",
   "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
   "description": "A gentle 9 by 9 mandala sheet to fill in, one small step at a time",
   "license": "MIT",
   "scripts": {
-    "build": "node tools/build.js",
-    "start": "npm run build && node tests/serve.js",
-    "test": "npm run build && node tests/run.js"
+    "build": "node tools/build.ts",
+    "types": "tsc -p tests",
+    "start": "npm run build && node tests/serve.ts",
+    "test": "npm run build && npm run types && node tests/run.ts"
   },
   "devDependencies": {
+    "@types/node": "22.20.8",
     "playwright": "1.63.0",
     "typescript": "7.1.2"
   }

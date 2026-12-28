@@ -1,4 +1,4 @@
-// Names, words and defaults shared by the page and its files. Easy to change later. Colours are in themes.js.
+// Names, words and defaults shared by the page and its files. Easy to change later. Colours are in themes.ts.
 export const APP_NAME = 'Mandala Compass';
 export const DEFAULT_TITLE = 'My Mandala'; // shown and exported while the title is empty
 // The small line at the bottom of the sheet and of every PDF, PNG and SVG. It credits the sheet, not what people write in it.

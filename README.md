@@ -38,11 +38,11 @@ npx playwright install chromium
 npm test
 ```
 
-To run only some of them, add their names: `npm test -- full pen`.
+To run only some of them, add their names: `npm test -- full pen`. The main steps can also run in Firefox and in WebKit, the engine in Safari: `npx playwright install firefox webkit`, then `npm test -- firefox webkit`.
 
 ## What is where
 
-- `src/`: the scripts. Names and words are in `settings`, colours in `themes` and lettering in `letterings`.
+- `src/`: the scripts, in TypeScript. Names and words are in `settings.ts`, colours in `themes.ts` and lettering in `letterings.ts`. Each part of the page, such as the chart or the Download menu, is a web component in `src/parts/`.
 - `site/`: everything else on the page: its words, styles, fonts, libraries, and the example in `example.json`.
 - `tests/`: the tests.
 - `tools/`: how the page is built, and how the font files and icons were made.

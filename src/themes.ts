@@ -9,7 +9,7 @@
 // Three more tones are worked out from these, in every theme: name, a darker shade of text for the area names, action, a
 // much darker one for what people write, and prompt, a softer one for the small titles above it. The names are also bold
 // and larger, so the eye finds them first, then the actions.
-// Keep text at a contrast of 4.5 or more on the strong colour; tests/themes.js checks it.
+// Keep text at a contrast of 4.5 or more on the strong colour; tests/themes.ts checks it.
 
 interface Colours { strong: string; light: string; text: string; edge?: string; mark?: string }
 export interface Tones extends Colours { name: string; action: string; prompt: string }
