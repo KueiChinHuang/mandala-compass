@@ -24,7 +24,7 @@ cjk=['ccmp','locl','liga','ljmo','vjmo','tjmo','kern']
 if j=='a':
     go('dm.ttf','DMSans-Regular.ttf',{'opsz':14,'wght':400}); go('dm.ttf','DMSans-SemiBold.ttf',{'opsz':14,'wght':600})
     go('ns.ttf','NotoSans.ttf',W); go('em.ttf','NotoEmoji.ttf',W)
-    go('ar.ttf','NotoSansArabic.ttf',W); go('he.ttf','NotoSansHebrew.ttf',W); go('hi.ttf','NotoSansDevanagari.ttf',W); go('th.ttf','NotoSansThai.ttf',W)
+    go('ar.ttf','NotoSansArabic.ttf',W); go('he.ttf','NotoSansHebrew.ttf',W); go('th.ttf','NotoSansThai.ttf',W)
     go('s1.ttf','NotoSansSymbols.ttf',W); go('s2.ttf','NotoSansSymbols2.ttf',W); go('ma.ttf','NotoSansMath.ttf',W)
 if j=='tc':
     c={u for u,a in enc('big5') if a<0xc9}|set(range(0x20,0x7f))|set(range(0x3000,0x3130))|set(range(0xff00,0xfff0))|set(range(0x2010,0x2030))
