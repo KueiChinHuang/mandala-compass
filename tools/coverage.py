@@ -4,7 +4,7 @@ Run it after changing a font:  python tools/coverage.py
 
 The page reads the list to choose a font for each character. To keep the file small, it
 holds ranges instead of single characters: "w.2" means "skip 32 ahead, then take that
-character and the 2 after it". The numbers are in base 36, and src/pdf.js reads them back.
+character and the 2 after it". The numbers are in base 36, and src/pdf.ts reads them back.
 """
 import json
 from pathlib import Path

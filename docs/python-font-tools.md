@@ -252,7 +252,7 @@ python tools/coverage.py
 git status
 ```
 
-Git shows no changes, because the fonts are the same and so is the list. The other half of this code is the function `ranges` in [`src/pdf.js`](../src/pdf.js), which turns the short form back into numbers in the browser.
+Git shows no changes, because the fonts are the same and so is the list. The other half of this code is the function `ranges` in [`src/pdf.ts`](../src/pdf.ts), which turns the short form back into numbers in the browser.
 
 ## 6. `fonts.py`: make fonts smaller
 
