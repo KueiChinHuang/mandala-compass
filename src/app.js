@@ -1,38 +1,20 @@
-import { APP_NAME, CREDIT, PLACES, WORD, CENTRE_PLACEHOLDER, DEFAULT_TITLE, BLANK_HINT } from './settings.js';
-import { LETTERINGS, letteringOf } from './letterings.js';
-import { THEMES, themeOf } from './themes.js';
+import { APP_NAME, PLACES, WORD, CENTRE_PLACEHOLDER, DEFAULT_TITLE, BLANK_HINT } from './settings.js';
 import { LONGEST } from './file.js';
 import { closePanel, isOpen, openPanel } from './popover.js';
-import { $, dots, el, grow, tint, TONES } from './dom.js';
+import { $, dots, el, grow, tint } from './dom.js';
 import { store, Word } from './store.js';
 import { openExample, openFile } from './opening.js';
 import { toast } from './parts/toast-message.js';
+import { credit, freeSwitch, steps } from './parts/controls.js';
+import { paint } from './look.js';
+import './parts/area-panel.js';
 import './parts/clear-dialog.js';
 import './parts/download-menu.js';
 import './parts/history-buttons.js';
+import './parts/style-picker.js';
 
 const app = $('app');
 const tintCentre = n => tint(n, 'centre');
-function paintTheme() {
-  const { areas, centre } = themeOf(store.doc.theme);
-  for (const [place, c] of Object.entries({ ...areas, centre }))
-    for (const k of TONES) document.documentElement.style.setProperty(`--${place}-${k}`, c[k] ?? (k === 'mark' ? c.strong : 'transparent'));
-}
-// Each font is known from the start, but its file loads only when something is first written in it.
-const family = l => `"Sheet ${l.id}"`;
-for (const l of LETTERINGS)
-  for (const [weight, file] of [['400', l.regular], ['600', l.bold]])
-    document.fonts.add(new FontFace(`Sheet ${l.id}`, `url(${new URL(`fonts/${file}.ttf`, import.meta.url)})`, { weight, display: 'swap' }));
-let lettered = null;
-function paintLettering() {
-  if (lettered === store.doc.lettering) return;
-  lettered = store.doc.lettering;
-  const f = family(letteringOf(lettered)), now = lettered;
-  document.documentElement.style.setProperty('--lettering', f);
-  document.documentElement.style.setProperty('--extra', `${letteringOf(lettered).extra ?? 0}em`);
-  // widths differ, so fit the text again once the font is here
-  Promise.all(['400', '600'].map(w => document.fonts.load(`${w} 16px ${f}`))).catch(() => {}).then(() => { if (store.wide && now === store.doc.lettering) fitAll(); });
-}
 // ---------- Moving ----------
 const moveBy = (area, item, d) => store.swap(area, item, (item ?? area) + d);
 
@@ -140,7 +122,6 @@ function field({ id, of = id.replace(/-twin$/, ''), label, value, oneLine, place
     },
   });
 }
-const credit = () => el('p', { className: 'credit', textContent: CREDIT });
 const titleField = () => field({ id: 'title', label: 'Title', value: store.doc.title, oneLine: true, placeholder: DEFAULT_TITLE, set: v => { store.doc.title = v; }, focus: () => pick(null, null) });
 const centreField = () => field({ id: 'centre', label: 'Centre', value: store.doc.centre, oneLine: true, placeholder: CENTRE_PLACEHOLDER, set: v => { store.doc.centre = v; }, focus: () => pick(null, null) });
 const nameField = (i, twin = '') => field({ id: `name-${i}${twin}`, label: `Name of area ${i + 1}`, value: store.doc.areas[i].name, oneLine: true, placeholder: 'Name this area', set: v => { store.doc.areas[i].name = v; }, focus: () => pick(i, null) });
@@ -249,43 +230,13 @@ function fit(t) {
 const fitAll = () => { for (const t of app.querySelectorAll('.cell textarea:not(.prompt)')) fit(t); placeTip(); };
 
 function after() {
-  if (store.wide) tools(); else preview();
+  if (!store.wide) preview();
   keep();
 }
 
-// ---------- Style: colours and lettering ----------
-store.on('style', () => { paintTheme(); paintLettering(); if (store.wide) fitAll(); keep(); });
-// A small chart: the middle and the 8 areas, on the colour of the cells
-function swatch(t) {
-  const dot = c => { const i = el('i'); i.style.background = c.strong; i.style.borderColor = c.edge ?? 'transparent'; return i; };
-  const dots = Array(9);
-  dots[4] = dot({ strong: t.centre.light, edge: t.centre.strong });
-  t.areas.forEach((c, i) => { dots[PLACES[i]] = dot(c); });
-  const s = el('span', { className: 'swatch', 'aria-hidden': 'true' }, ...dots);
-  s.style.background = t.areas[0].light;
-  return s;
-}
-function openStyle() {
-  const choice = (part, x, look, spoken) => el('button', { type: 'button', id: `${part}-${x.id}`, 'aria-pressed': String(x.id === store.doc[part]), on: { click: e => {
-    store.setStyle(part, x.id, spoken);
-    for (const b of e.currentTarget.closest('.pop').querySelectorAll(`[id^=${part}-]`)) b.setAttribute('aria-pressed', String(b === e.currentTarget));
-  } } }, look, x.name);
-  const letters = l => { const n = el('span', { className: 'letters', 'aria-hidden': 'true', textContent: 'Aa' }); n.style.fontFamily = family(l); return n; };
-  const row = (name, ...buttons) => [el('span', { textContent: name }), el('div', {}, ...buttons)];
-  const box = el('div', { className: 'pop styles', role: 'group', 'aria-label': 'Style' },
-    ...[...new Set(THEMES.map(t => t.row))].flatMap(r => row(r, ...THEMES.filter(t => t.row === r).map(t => choice('theme', t, swatch(t), `${t.name} colours`)))),
-    ...row('Lettering', ...LETTERINGS.map(l => choice('lettering', l, letters(l), `${l.name} lettering`))));
-  $('look').append(box);
-  // on a phone, under the small chart, so it stays in view while the style changes
-  if (!store.wide) box.style.top = `${app.querySelector('.frame').getBoundingClientRect().bottom - $('look').getBoundingClientRect().top + 6}px`;
-  openPanel(style, box, () => box.remove());
-  $(`theme-${store.doc.theme}`).focus({ preventScroll: true });
-  if (!store.wide) box.scrollIntoView({ block: 'nearest' });
-}
-// Outside the sheet, because the sheet shows only what the files will show: in the bar, or above the small chart on a phone.
-const style = $('style');
-style.prepend(...[0, 2, 5].map(i => tint(el('i'), i)));
-style.onclick = () => { if (isOpen(style)) closePanel(true); else openStyle(); };
+store.on('style', () => { if (store.wide) fitAll(); keep(); });
+store.on('fit', () => { if (store.wide) fitAll(); });
+// Outside the sheet: in the bar, or above the small chart on a phone.
 function placeStyle() {
   if (store.wide) document.querySelector('.bar').append($('look')); else app.before($('look'));
 }
@@ -294,28 +245,9 @@ function placeStyle() {
 function pick(area, item) {
   if (store.wide) store.select(area, item);
 }
-store.on('select', () => { mark(); tools(); });
+store.on('select', () => mark());
 function mark() {
   for (const b of app.querySelectorAll('.block[data-kind]')) b.classList.toggle('sel', +b.dataset.at === store.sel.area);
-}
-function moveArea(i) {
-  const b = (d, sign) => el('button', { type: 'button', id: `move-area-${d}`, className: 'arrow', disabled: i + d < 0 || i + d > 7, textContent: sign, title: d < 0 ? 'Earlier' : 'Later', 'aria-label': `Move area ${d < 0 ? 'earlier' : 'later'}`,
-    on: { pointerdown: e => { if (e.pointerType === 'mouse') e.preventDefault(); }, click: () => { moveBy(i, null, d); $(`move-area-${d}`)?.focus(); } } });
-  return el('span', { className: 'move' }, el('span', { textContent: 'Move' }), b(-1, '←'), b(1, '→'));
-}
-const freeSwitch = i => el('label', { className: 'switch' }, el('input', { type: 'checkbox', role: 'switch', id: 'free-switch', checked: store.doc.areas[i].free, on: { change: e => { store.setFree(i, e.target.checked); $('free-switch')?.focus(); } } }), 'Free space');
-let shown;
-// The panel for the selected area, in that area's colour. Only what acts on the area goes here.
-function tools() {
-  const box = $('tools'), { area } = store.sel;
-  const key = JSON.stringify([area, store.open, area !== null && [store.title(area), store.doc.areas[area].free]]);
-  if (key === shown) return;
-  shown = key;
-  if (area === null) { box.replaceChildren(); return; }
-  const larger = el('button', { type: 'button', id: 'larger', title: 'Open larger', 'aria-label': 'Open larger', on: { click: () => store.go(area) } });
-  larger.append(grow(), el('span', { textContent: 'Open larger' }));
-  box.replaceChildren(
-    tint(el('div', { className: 'panel', role: 'group', 'aria-label': `Selected area: ${store.title(area)}` }, el('b', { textContent: store.title(area), title: store.title(area) }), freeSwitch(area), ...(store.open === null ? [larger] : []), moveArea(area)), area));
 }
 function block(i, first) {
   const a = store.doc.areas[i], one = store.open !== null;
@@ -342,7 +274,6 @@ function block(i, first) {
 }
 function drawWide() {
   const sheet = el('div', { className: 'sheet' });
-  shown = null;
   if (store.open !== null) {
     sheet.append(el('div', { className: 'chart one' }, block(store.open, store.open)));
   } else {
@@ -355,15 +286,9 @@ function drawWide() {
     blocks[4] = el('div', { className: 'block', role: 'group', 'aria-label': 'Centre' }, ...mid);
     sheet.append(tintCentre(el('div', { className: 'cell title' }, titleField())), el('div', { className: 'chart' }, ...blocks), credit());
   }
-  app.replaceChildren(...(store.open === null ? [] : [steps(`Area ${store.open + 1} of 8`, 'Whole chart')]), el('div', { className: 'frame' }, sheet));
-  mark(); tools(); fitAll();
+  app.replaceChildren(...(store.open === null ? [] : [steps(store.open, `Area ${store.open + 1} of 8`, 'Whole chart')]), el('div', { className: 'frame' }, sheet));
+  mark(); fitAll();
 }
-// Back to everything, and on to the next area
-function steps(heading, back) {
-  const b = (id, t, to, off) => el('button', { type: 'button', id, textContent: t, disabled: !!off, on: { click: () => store.go(to) } });
-  return el('div', { className: 'row steps' }, b('back', back, null), el('h2', { id: 'edit-title', tabIndex: -1, textContent: heading }), el('span', {}, b('prev', 'Previous', store.open - 1, store.open === 0), ' ', b('next', 'Next', store.open + 1, store.open === 7)));
-}
-
 // ---------- Small screens ----------
 function preview() {
   const chart = $('preview');
@@ -415,7 +340,7 @@ function drawNarrow() {
     }
   } else {
     const i = store.open, a = store.doc.areas[i];
-    edit.append(steps(`Area ${i + 1}`, 'All areas'), tint(el('div', { className: 'this-area' }, el('div', { className: 'card name solo' }, nameField(i)), freeSwitch(i)), i));
+    edit.append(steps(i, `Area ${i + 1}`, 'All areas'), tint(el('div', { className: 'this-area' }, el('div', { className: 'card name solo' }, nameField(i)), freeSwitch(i)), i));
     if (a.free) { const t = freeField(i); t.className = 'big'; edit.append(tint(el('div', { className: 'card solo' }, t), i)); }
     else edit.append(...a.items.map((_, k) => tint(el('div', { className: 'card solo' }, store.doc.prompts[k].trim() ? el('label', { htmlFor: `item-${i}-${k}`, textContent: store.doc.prompts[k] })
         : el('button', { type: 'button', id: `add-${k}`, className: 'add', textContent: WORD.add, on: { click: () => { store.go(null, 'prompts'); $(`prompt-null-${k}`).focus(); } } }), itemField(i, k)), i)),
@@ -431,7 +356,7 @@ store.on('draw', () => {
   closePanel();
   store.wide = innerWidth >= WIDE;
   app.className = !store.wide ? 'narrow' : innerWidth < 1000 ? 'wide tall' : 'wide'; // upright tablets get a taller chart
-  paintTheme(); paintLettering();
+  paint();
   placeStyle();
   if (store.wide) drawWide(); else drawNarrow();
   $('about').hidden = !store.wide && store.open !== null; // not while writing in one area on a phone
