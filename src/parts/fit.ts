@@ -1,0 +1,70 @@
+// Makes long text a little smaller, so it fits its cell on the full chart.
+import { el } from '../dom.js';
+import { PLAIN, type Field } from './fields.js';
+
+const SMALLEST = 9, SMALLEST_HINT = 11; // pixels
+const NARROW = 110; // pixels; a hint in a cell below this width opens under it instead
+
+const px = (length: string): number => parseFloat(length);
+
+// Text is measured outside its field, so typing and undo are not disturbed
+const ruler = el('div', { className: 'ruler', 'aria-hidden': 'true' });
+document.body.append(ruler);
+
+// How tall a text is at its field's width
+export function textHeight(t: Field): number {
+  const c = getComputedStyle(t);
+  for (const k of ['fontFamily', 'fontSize', 'letterSpacing', 'lineHeight'] as const) ruler.style[k] = c[k];
+  ruler.style.fontWeight = t.value ? c.fontWeight : getComputedStyle(t, '::placeholder').fontWeight || c.fontWeight;
+  ruler.style.width = `${t.clientWidth - px(c.paddingLeft) - px(c.paddingRight)}px`;
+  ruler.textContent = (t.value || t.placeholder).replace(/\n$/, '\n ');
+  return ruler.offsetHeight;
+}
+// How wide it is on one line
+export function textWidth(t: Field): number {
+  textHeight(t);
+  ruler.style.width = 'max-content';
+  return ruler.offsetWidth;
+}
+
+// Whether a word is too long for its line, so that it would be cut in two
+const pen = document.createElement('canvas').getContext('2d')!;
+function wordBreaks(t: Field): boolean {
+  const c = getComputedStyle(t);
+  pen.font = `${c.fontWeight} ${c.fontSize} ${c.fontFamily}`;
+  const room = t.clientWidth - px(c.paddingLeft) - px(c.paddingRight);
+  return t.value.split(/\s+/).some(word => pen.measureText(word).width > room);
+}
+
+export const promptIn = (cell: Element): Field | null => cell.querySelector<Field>('.prompt');
+export const wordsIn = (cell: Element): Field => cell.querySelector<Field>('textarea:not(.prompt)')!;
+
+export function fit(t: Field): void {
+  const cell = t.closest<HTMLElement>('.cell');
+  if (!cell) return;
+  const head = promptIn(cell), words = wordsIn(cell);
+  const middle = cell.matches('.name, .centre, .title');
+  const over = (): boolean => {
+    if (middle) return textHeight(t) > cell.clientHeight - 4 || wordBreaks(t);
+    if (head) { head.style.height = '0'; head.style.height = `${Math.min(head.scrollHeight, cell.clientHeight * 0.6)}px`; }
+    return words.scrollHeight > words.clientHeight + 1 || (!!head && head.scrollHeight > head.clientHeight + 1);
+  };
+  cell.style.removeProperty('--fs');
+  const hint = middle || words.value ? '' : words.dataset.hint ?? words.placeholder;
+  delete words.dataset.hint;
+  if (hint) words.placeholder = ''; // it is only seen for a moment, so it never makes the words around it smaller
+  const base = px(getComputedStyle(words).fontSize), least = Math.max(SMALLEST, base * Number(getComputedStyle(cell).getPropertyValue('--shrink')));
+  let size = base;
+  let more = over();
+  while (more && size > least) { size = Math.max(least, size - 0.5); cell.style.setProperty('--fs', `${size}px`); more = over(); }
+  if (hint) { // the hint alone gets smaller instead
+    words.placeholder = hint;
+    words.style.removeProperty('--hint');
+    let h = size;
+    while (h > SMALLEST_HINT && over()) { h = Math.max(SMALLEST_HINT, h - 0.5); words.style.setProperty('--hint', `${h}px`); }
+    if (hint !== PLAIN && (cell.clientWidth < NARROW || over())) { // too small a cell to read it in: it opens under the cell instead
+      words.dataset.hint = hint; words.placeholder = PLAIN; words.style.removeProperty('--hint');
+    }
+  }
+  if (middle) t.style.paddingTop = `${Math.max(2, Math.floor((cell.clientHeight - textHeight(t)) / 2))}px`;
+}
