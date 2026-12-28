@@ -8,3 +8,5 @@ updates:
     groups:
       publishing:
         patterns: ['*']
+    commit-message:
+      prefix: ci
