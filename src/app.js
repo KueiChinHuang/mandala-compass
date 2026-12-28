@@ -561,33 +561,22 @@ function render() {
 }
 
 // ---------- Files ----------
-const host = window.claude;
-const saver = host?.use ? host.use('downloads').catch(() => null) : null;
-
-async function save(filename, blob) { // true when the file was handed over
-  if (host?.use) {
-    const d = await Promise.race([saver, new Promise(r => setTimeout(r, 15000, null))]);
-    if (!d) { toast('Files can’t be downloaded in this view. Your words are still here. It should work in a browser where you’re signed in to Claude.', true); return false; }
-    try { await d.save({ filename, data: blob }); return true; } catch (e) {
-      if (e?.code === 'declined') toast('That’s okay, nothing was downloaded. Your words are still here.');
-      else if (e?.code === 'rate_limited') toast('Another download is still waiting for your answer. Take your time, then try again.');
-      else toast('The file couldn’t be downloaded here. Your words are still on this page. A browser on a computer may work better.', true);
-      return false;
-    }
-  }
+function save(filename, blob) {
   const url = URL.createObjectURL(blob), a = el('a', { href: url, download: filename });
   document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 60000);
-  return true;
 }
 
-async function exportJSON() {
+function exportJSON() {
   const text = write(doc);
-  if (await save(fileName(doc.title, 'json'), new Blob([text], { type: 'application/json' }))) { exported.add(text); keep(); toast('Your JSON file is ready. Open it here whenever you’d like to come back.'); }
+  save(fileName(doc.title, 'json'), new Blob([text], { type: 'application/json' }));
+  exported.add(text);
+  toast('Your JSON file is ready. Open it here whenever you’d like to come back.');
 }
 
-async function exportMarkdown() {
-  if (await save(fileName(doc.title, 'md'), new Blob([markdown(doc)], { type: 'text/markdown' }))) toast('Your Markdown file is ready. You can give it to an AI, or keep it as notes.');
+function exportMarkdown() {
+  save(fileName(doc.title, 'md'), new Blob([markdown(doc)], { type: 'text/markdown' }));
+  toast('Your Markdown file is ready. You can give it to an AI, or keep it as notes.');
 }
 
 let paper = /[-_](US|CA|MX|PH|CL|CO)\b/i.test(navigator.language) ? 'letter' : 'a4'; // the usual one for this person's region
@@ -599,14 +588,12 @@ async function exportChart(type) { // 'pdf', 'pen' (the PDF with room for handwr
   try {
     const { makePDF, makePicture } = await import('./pdf.js');
     const copy = structuredClone(doc), r = await (ext === 'pdf' ? makePDF(copy, pen ? 'pen' : paper) : makePicture(copy, type));
-    b.textContent = 'Almost ready…';
-    if (await save(fileName(doc.title, ext, pen ? ' with room to write' : ''), r.blob)) {
-      const some = r.small.slice(0, 3).join(', ') + (r.small.length > 3 ? ` and ${r.small.length - 3} more` : '');
-      toast(r.small.length ? `Your ${T} is ready, with everything in it. You wrote a lot in ${some}, so the text is smaller there.` : `Your ${T} is ready.`, r.small.length > 0);
-    }
+    save(fileName(doc.title, ext, pen ? ' with room to write' : ''), r.blob);
+    const some = r.small.slice(0, 3).join(', ') + (r.small.length > 3 ? ` and ${r.small.length - 3} more` : '');
+    toast(r.small.length ? `Your ${T} is ready, with everything in it. You wrote a lot in ${some}, so the text is smaller there.` : `Your ${T} is ready.`, r.small.length > 0);
   } catch (e) {
     console.error(e);
-    toast(`The ${T} didn’t work this time. Your words are still here.${host?.use || ext !== 'pdf' ? ' Please try again.' : ' You can also use your browser’s Print and choose “Save as PDF”.'}`, true);
+    toast(`The ${T} didn’t work this time. Your words are still here.${ext !== 'pdf' ? ' Please try again.' : ' You can also use your browser’s Print and choose “Save as PDF”.'}`, true);
   }
   b.disabled = false; b.textContent = 'Download';
 }
@@ -684,8 +671,7 @@ $('clear').onclick = e => {
 
 addEventListener('beforeunload', e => { if (changed()) { e.preventDefault(); e.returnValue = true; } });
 
-// On a Claude page, a new version of the page reloads it: hand the open work across that reload.
-function keep() { try { host?.hot?.snapshot(() => ({ text: write(doc), safe: changed() ? '' : write(doc), open })); } catch { /* not offered here */ }
+function keep() {
   const name = doc.title.trim();
   document.title = name ? `${name} – ${APP_NAME}` : APP_NAME; // what the browser tab says
   $('undo').disabled = !past.length;
@@ -708,19 +694,7 @@ addEventListener('resize', () => {
   } else if (wide) { app.classList.toggle('tall', innerWidth < 1000); fitAll(); }
 });
 
-const start = d => {
-  try { if (d?.text) {
-      doc = read(d.text); open = d.open ?? null;
-      // a page left open since before the shared titles existed gets them now, if its cells are still blank
-      if (JSON.parse(d.text).version === 1 && doc.areas.every(r => r.items.every(t => !t))) doc.prompts = blank().prompts;
-      // likewise, an untouched page from when the centre began as 2027 starts empty
-      if (doc.centre === '2027' && doc.areas.every(r => !r.name && !r.freeText && r.items.every(t => !t))) doc.centre = '';
-      if (d.safe === d.text) exported.add(write(doc));
-      current = write(doc);
-    } } catch { /* start fresh */ }
-  paintPaper();
-  document.querySelector('h1').textContent = APP_NAME;
-  render();
-  document.fonts?.ready.then(() => wide && fitAll());
-};
-if (host?.hot?.ready) host.hot.ready(start); else start(host?.hot?.data);
+paintPaper();
+document.querySelector('h1').textContent = APP_NAME;
+render();
+document.fonts?.ready.then(() => wide && fitAll());
