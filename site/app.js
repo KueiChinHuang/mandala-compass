@@ -682,6 +682,8 @@ addEventListener('beforeunload', e => { if (changed()) { e.preventDefault(); e.r
 
 // On a Claude page, a new version of the page reloads it: hand the open work across that reload.
 function keep() { try { host?.hot?.snapshot(() => ({ text: write(doc), safe: changed() ? '' : write(doc), open })); } catch { /* not offered here */ }
+  const name = doc.title.trim();
+  document.title = name ? `${name} – ${APP_NAME}` : APP_NAME; // what the browser tab says
   $('undo').disabled = !past.length;
   $('redo').disabled = !future.length;
 }
@@ -713,7 +715,6 @@ const start = d => {
       current = write(doc);
     } } catch { /* start fresh */ }
   paintPaper();
-  document.title = APP_NAME;
   document.querySelector('h1').textContent = APP_NAME;
   render();
   document.fonts?.ready.then(() => wide && fitAll());
