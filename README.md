@@ -50,7 +50,7 @@ To run only some of them, add their names: `npm test -- full pen`.
 - [CHANGELOG.md](CHANGELOG.md): what's new, in plain words.
 - [CONTRIBUTING.md](CONTRIBUTING.md): how commits, pull requests and versions work here.
 
-Every change to `src/` or `site/` on the `main` branch is published to the page above.
+Each pull request runs the tests by itself. Every change to `src/` or `site/` on the `main` branch is published to the page above.
 
 ## Licence
 
