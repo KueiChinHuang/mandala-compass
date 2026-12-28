@@ -1,7 +1,5 @@
 // Every width from small phone to desktop: nothing in the header or controls may overlap, spill or stick out.
 const {chromium,SITE,OUT,BASE}=require('./setup.js');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1300,height:900}});
-// node sweep.js claude: as on a Claude page; otherwise as on an ordinary site
-if(process.argv[2]==='claude')await p.addInitScript(()=>{window.claude={use:async()=>null}});
 await p.goto(BASE);await p.setInputFiles('#file',OUT+'sample.json');await p.waitForTimeout(300);
 const check=()=>p.evaluate(()=>{const out=[];const R=n=>{const g=document.createRange();g.selectNodeContents(n);const a=n.getBoundingClientRect(),t=g.getBoundingClientRect();return{l:Math.min(a.left,t.left||a.left),r:Math.max(a.right,t.right),t:a.top,b:a.bottom}};
 const test=(name,sel)=>{const ns=[...document.querySelectorAll(sel)].filter(n=>n.offsetWidth&&getComputedStyle(n).visibility!=='hidden');const rs=ns.map(R);rs.forEach((a,i)=>{if(a.r>innerWidth+1||a.l<-1)out.push(name+' sticks out: '+ns[i].textContent.slice(0,30));for(let j=i+1;j<rs.length;j++){const c=rs[j];if(a.l<c.r-1&&c.l<a.r-1&&a.t<c.b-1&&c.t<a.b-1)out.push(name+': '+ns[i].textContent.slice(0,22)+' × '+ns[j].textContent.slice(0,26))}})};

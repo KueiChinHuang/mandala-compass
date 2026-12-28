@@ -3,8 +3,6 @@
 
 :root { --ui: "DM Sans", system-ui, sans-serif; color-scheme: light dark; --bg: light-dark(#EFE8DF, #2A211B); --ink: light-dark(#4A3527, #F0E6DB); --soft: light-dark(#6F5A4A, #C9B8A8);
   --btn: light-dark(#FFFFFF, #3B2F27); --line: light-dark(#CDBFB1, #5C4B3F); --main: light-dark(#5A4030, #EAD9C7); --on-main: light-dark(#FFFFFF, #35271E); --focus: light-dark(#5A4030, #F0E6DB); }
-:root[data-theme=light] { color-scheme: light; }
-:root[data-theme=dark] { color-scheme: dark; }
 * { box-sizing: border-box; min-width: 0; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.45 var(--ui); overflow-x: clip; }
 button, select, textarea { font: inherit; color: inherit; }
