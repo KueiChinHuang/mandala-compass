@@ -1,0 +1,17 @@
+# What's new
+
+What you would notice when using Mandala Compass, newest first.
+
+## Not released yet
+
+These changes are already on the live page.
+
+- Downloads are named after your sheet's title, with the date and time.
+- A space takes up to 20,000 characters, and tells you when it's full, so a saved page always opens again.
+- A drawing (SVG) opens even when the title has unusual characters in it.
+- In the text for your AI (Markdown), links and pictures from someone else's sheet stay plain words.
+- The browser now blocks added scripts and requests to other sites, as an extra layer of protection.
+
+## Version 1.0.0, 28 December 2026
+
+- The first version of Mandala Compass.
