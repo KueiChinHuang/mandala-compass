@@ -45,6 +45,7 @@ To run only some of them, add their names: `npm test -- full pen`.
 - `tests/`: the tests.
 - `tools/`: how the font files were made.
 - [CHANGELOG.md](CHANGELOG.md): what's new, in plain words.
+- [CONTRIBUTING.md](CONTRIBUTING.md): how commits, pull requests and versions work here.
 
 Every change to `site/` on the `main` branch is published to the page above.
 
