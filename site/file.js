@@ -29,6 +29,27 @@ export const hasWords = doc => !!(doc.title.trim() || (doc.centre !== START_CENT
   || doc.areas.some(a => a.name.trim() || a.freeText.trim() || a.items.some(t => t.trim())));
 export const write = doc => JSON.stringify({ app: APP, version: VERSION, theme: doc.theme, lettering: doc.lettering, title: doc.title, centre: doc.centre, prompts: doc.prompts, areas: doc.areas }, null, 2);
 
+// The name of a downloaded file: the title and the person's own date and time, like "My Mandala 2026-12-28 17.49.pdf".
+// Any title works. What some computers refuse in a name becomes a space, and a very long title is cut between letters.
+const TITLE_LETTERS = 80, TITLE_BYTES = 160; // most systems stop at 255 bytes for the whole name
+export function fileName(title, ext, more = '', now = new Date()) {
+  const clean = title.normalize('NFC')
+    .replace(/\p{Surrogate}/gu, '')
+    .replace(/[\p{Cc}\u061C\u200B\u200E\u200F\u2028-\u202E\u2060-\u206F\uFEFF<>:"/\\|?*]/gu, ' ') // the joiners inside emoji stay
+    .replace(/\s+/g, ' ').replace(/^[ .~]+/, '').trim();
+  const letters = globalThis.Intl?.Segmenter ? Array.from(new Intl.Segmenter().segment(clean), s => s.segment) : Array.from(clean);
+  const size = new TextEncoder();
+  let name = '', bytes = 0;
+  for (const c of letters.slice(0, TITLE_LETTERS)) {
+    bytes += size.encode(c).length;
+    if (bytes > TITLE_BYTES) break;
+    name += c;
+  }
+  const two = n => String(n).padStart(2, '0');
+  const when = `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())} ${two(now.getHours())}.${two(now.getMinutes())}`; // no colon: Windows refuses it
+  return `${name.trim() || DEFAULT_TITLE} ${when}${more}.${ext}`;
+}
+
 // The whole chart as Markdown that makes sense on its own, for giving to an AI or keeping as notes.
 export function markdown(doc) {
   // Links and pictures stay plain words, so nothing loads from elsewhere when the notes are read. Invisible "tag" letters, which
