@@ -43,7 +43,7 @@ To run only some of them, add their names: `npm test -- full pen`.
 
 - `site/`: the page. Names and words are in `settings.js`, colours in `themes.js`, lettering in `letterings.js`, and the example in `example.json`.
 - `tests/`: the tests.
-- `tools/`: how the font files were made.
+- `tools/`: how the font files and icons were made.
 - [CHANGELOG.md](CHANGELOG.md): what's new, in plain words.
 - [CONTRIBUTING.md](CONTRIBUTING.md): how commits, pull requests and versions work here.
 

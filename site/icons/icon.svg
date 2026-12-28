@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
+  <!-- A small mandala in the Earthy colours. Drawn on 16 units, so each cell is sharp in a browser tab. -->
+  <rect width="16" height="16" rx="3" fill="#5A4030"/>
+  <rect x="1" y="1" width="4" height="4" rx="0.8" fill="#CBD5AE"/>
+  <rect x="6" y="1" width="4" height="4" rx="0.8" fill="#EDD294"/>
+  <rect x="11" y="1" width="4" height="4" rx="0.8" fill="#EBBFA3"/>
+  <rect x="1" y="6" width="4" height="4" rx="0.8" fill="#B0D0C5"/>
+  <rect x="6" y="6" width="4" height="4" rx="0.8" fill="#FBF6EF"/>
+  <rect x="11" y="6" width="4" height="4" rx="0.8" fill="#E6BAC0"/>
+  <rect x="1" y="11" width="4" height="4" rx="0.8" fill="#B2CCDF"/>
+  <rect x="6" y="11" width="4" height="4" rx="0.8" fill="#CEC0DE"/>
+  <rect x="11" y="11" width="4" height="4" rx="0.8" fill="#D5C9B9"/>
+</svg>
