@@ -1,7 +1,7 @@
 import { APP_NAME, CREDIT, PLACES, WORD, CENTRE_PLACEHOLDER, DEFAULT_TITLE, BLANK_HINT } from './settings.js';
 import { LETTERINGS, letteringOf } from './letterings.js';
 import { THEMES, themeOf } from './themes.js';
-import { blank, CLEAR, hasWords, markdown, read, write } from './file.js';
+import { blank, CLEAR, fileName, hasWords, markdown, read, write } from './file.js';
 import { closePanel, isOpen, openPanel } from './popover.js';
 
 const $ = id => document.getElementById(id);
@@ -552,7 +552,6 @@ function render() {
 // ---------- Files ----------
 const host = window.claude;
 const saver = host?.use ? host.use('downloads').catch(() => null) : null;
-const fileName = (ext, more = '') => `${APP_NAME}${more}.${ext}`;
 
 async function save(filename, blob) { // true when the file was handed over
   if (host?.use) {
@@ -573,11 +572,11 @@ async function save(filename, blob) { // true when the file was handed over
 
 async function exportJSON() {
   const text = write(doc);
-  if (await save(fileName('json'), new Blob([text], { type: 'application/json' }))) { exported.add(text); keep(); toast('Your JSON file is ready. Open it here whenever you’d like to come back.'); }
+  if (await save(fileName(doc.title, 'json'), new Blob([text], { type: 'application/json' }))) { exported.add(text); keep(); toast('Your JSON file is ready. Open it here whenever you’d like to come back.'); }
 }
 
 async function exportMarkdown() {
-  if (await save(fileName('md'), new Blob([markdown(doc)], { type: 'text/markdown' }))) toast('Your Markdown file is ready. You can give it to an AI, or keep it as notes.');
+  if (await save(fileName(doc.title, 'md'), new Blob([markdown(doc)], { type: 'text/markdown' }))) toast('Your Markdown file is ready. You can give it to an AI, or keep it as notes.');
 }
 
 let paper = /[-_](US|CA|MX|PH|CL|CO)\b/i.test(navigator.language) ? 'letter' : 'a4'; // the usual one for this person's region
@@ -590,7 +589,7 @@ async function exportChart(type) { // 'pdf', 'pen' (the PDF with room for handwr
     const { makePDF, makePicture } = await import('./pdf.js');
     const copy = structuredClone(doc), r = await (ext === 'pdf' ? makePDF(copy, pen ? 'pen' : paper) : makePicture(copy, type));
     b.textContent = 'Almost ready…';
-    if (await save(fileName(ext, pen ? ' with room to write' : ''), r.blob)) {
+    if (await save(fileName(doc.title, ext, pen ? ' with room to write' : ''), r.blob)) {
       const some = r.small.slice(0, 3).join(', ') + (r.small.length > 3 ? ` and ${r.small.length - 3} more` : '');
       toast(r.small.length ? `Your ${T} is ready, with everything in it. You wrote a lot in ${some}, so the text is smaller there.` : `Your ${T} is ready.`, r.small.length > 0);
     }
