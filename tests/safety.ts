@@ -1,6 +1,6 @@
 // Files and words that try to misbehave: none of them may run, load anything from another site, or spoil a download.
 import fs from 'node:fs';
-import { BASE, chromium, finish, ok, SAMPLE } from './setup.ts';
+import { BASE, chromium, finish, ok, SAMPLE, SITE } from './setup.ts';
 import type { Page } from 'playwright';
 import type { Area } from '../src/file.ts';
 
@@ -124,4 +124,19 @@ await Promise.all([
     ok('the browser blocks added scripts and other sites', !r[0] && !r[1] && p.errs.some(e => /Content Security Policy/.test(e)));
   })(),
 ]);
+
+// The page as it is published keeps its promises in its own code too. lib/ is left out: those files are exact copies of the libraries.
+const scripts = fs.readdirSync(SITE, { recursive: true, encoding: 'utf8' }).filter(f => f.endsWith('.js') && !f.startsWith('lib'));
+const risky =
+  /\b(innerHTML|outerHTML|insertAdjacentHTML|setHTMLUnsafe|parseFromString|createContextualFragment|document\.write|eval|Function\(|localStorage|sessionStorage|indexedDB|document\.cookie|sendBeacon|WebSocket|XMLHttpRequest)\b/;
+const found = scripts.filter(f => risky.test(fs.readFileSync(SITE + f, 'utf8')));
+ok(`${scripts.length} scripts read no text as HTML, run no text and store nothing ${found}`, scripts.length > 10 && !found.length);
+const html = fs.readFileSync(SITE + 'index.html', 'utf8');
+ok(
+  'the rules for the browser are the strict ones',
+  html.includes(
+    `content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'"`,
+  ),
+);
+ok('no script or style inside the page itself', !/<script(?![^>]*\bsrc=)|<style[ >]|\son\w+=|\sstyle=/i.test(html));
 await finish(b);
