@@ -25,7 +25,7 @@ const el = (tag, props = {}, ...kids) => {
   return n;
 };
 // A tinted part of the page points at the colours of its place; paintTheme() says what those are.
-const TONES = ['strong', 'light', 'text', 'edge', 'mark'];
+const TONES = ['strong', 'light', 'text', 'action', 'prompt', 'edge', 'mark'];
 const tint = (n, place) => { for (const k of TONES) n.style.setProperty(`--${k}`, `var(--${place}-${k})`); return n; };
 const tintCentre = n => tint(n, 'centre');
 function paintTheme() {

@@ -6,6 +6,8 @@
 //             text    on both of them        edge   an outline round each cell (optional)
 //             mark    highlights and buttons on the page, never printed (optional, else the same as strong)
 //   centre  light (fill), strong (outline) and text, which the title uses too
+// Two more tones are worked out from these, in every theme: action, a much darker shade of text for what people write,
+// and prompt, a softer one for the small titles above it. So the actions are what the eye finds first.
 // Keep text at a contrast of 4.5 or more on the strong colour; tests/themes.js checks it.
 
 const areas = rows => rows.map(([strong, light, text]) => ({ strong, light, text }));
@@ -14,6 +16,22 @@ const oneColour = (id, name, centre, strong, light, text) => ({
   id, name, row: 'One colour',
   centre: { light: centre, strong: centre, text },
   areas: Array(8).fill({ strong, light, text }),
+});
+
+const channels = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
+const blend = (a, b, part) => { const y = channels(b); return `#${channels(a).map((v, i) => Math.round(v + (y[i] - v) * part).toString(16).padStart(2, '0')).join('').toUpperCase()}`; };
+const light = c => channels(c).map(v => v / 255).map(v => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+export const contrast = (a, b) => { const [x, y] = [light(a), light(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+// Moves a colour towards another in small steps, for as long as the contrast on the cell allows
+function towards(from, to, cell, allowed, most) {
+  let best = from;
+  for (let part = 0.02; part <= most + 1e-9; part += 0.02) { const next = blend(from, to, part); if (!allowed(contrast(next, cell))) break; best = next; }
+  return best;
+}
+const withTones = c => ({
+  ...c,
+  action: towards(c.text, '#000000', c.light, x => x <= 12, 0.7),
+  prompt: towards(c.text, c.light, c.light, x => x >= 5, 0.4),
 });
 
 export const THEMES = [
@@ -68,7 +86,7 @@ export const THEMES = [
     centre: { light: '#FFFFFF', strong: '#8A8178', text: '#4A443E' },
     areas: Array(8).fill({ strong: '#FFFFFF', light: '#FFFFFF', text: '#4A443E', edge: '#B8B0A6', mark: '#E8E3DC' }),
   },
-];
+].map(t => ({ ...t, centre: withTones(t.centre), areas: t.areas.map(withTones) }));
 
 export const DEFAULT_THEME = 'earthy';
 // A name this copy doesn't know, such as a theme removed later, gets the default

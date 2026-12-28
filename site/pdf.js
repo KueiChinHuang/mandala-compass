@@ -9,10 +9,11 @@ const PAPER = { letter: [792, 612], a4: [841.89, 595.28], a3: [1190.55, 841.89] 
 // The two proportions of the chart, in points. bottom holds the credit line. Gaps are thin between cells and wide between areas.
 //   head  how much of a cell its small title may take when something is written under it
 //   size  the text sizes; item is for a cell with a small title, open for a cell or free space without one
-const SHEET = { margin: 20, top: 46, titleAt: 13.9, bottom: 38, thin: 2.3, wide: 11.5, pad: 5.5, head: 0.55, size: { credit: 5, title: 15, centre: 10.5, name: 8, prompt: 6.5, item: 6.8, open: 7.2 } };
+const SHEET = { margin: 20, top: 46, titleAt: 13.9, bottom: 38, thin: 2.3, wide: 11.5, pad: 5.5, head: 0.55, size: { credit: 5, title: 15, centre: 10.5, name: 8, prompt: 5.6, item: 7.3, open: 7.5 } };
 // Room for a pen: the words are smaller next to the cells and sit at the top, so the rest stays open.
 // The page has the shape of A4 and A3, and it is all shapes and letters, so it can be printed or zoomed to any size.
-const PEN = { margin: 20, top: 38, titleAt: 10, bottom: 42, thin: 2.6, wide: 12, pad: 5.5, head: 0.4, atTop: true, size: { credit: 5.5, title: 13, centre: 10, name: 8.5, prompt: 7, item: 7.5, open: 7.5 } };
+const PEN = { margin: 20, top: 38, titleAt: 10, bottom: 42, thin: 2.6, wide: 12, pad: 5.5, head: 0.4, atTop: true, size: { credit: 5.5, title: 13, centre: 10, name: 8.5, prompt: 6.2, item: 7.8, open: 7.8 } };
+const HEFT = 0.022; // what people write is a little bolder than the small titles, as on the page
 const LINE = 1.28;
 const PICTURE_WIDTH = 3456; // pixels
 const READABLE = 5; // points; smaller text is still printed, and reported
@@ -302,20 +303,20 @@ class Page {
     if (stroke) this.ops.push(`${rgb(stroke)} RG ${num(line)} w ${pdfPath(box(x, this.H - y - h, w, h, 4))} B`);
     else this.ops.push(`${pdfPath(box(x, this.H - y - h, w, h, 4))} f`);
   }
-  async text(raw, x, y, w, h, colour, base, bold, centred) {
+  async text(raw, x, y, w, h, colour, base, bold, centred, heft = 0) { // heft: a thin line round each letter, for a weight in between
     this.height = 0; // how much of the cell the text took
     if (!raw.trim()) return false;
     const prep = await prepare(this.E, raw, bold, this.lettering);
     const { pad } = this, iw = w - pad * 2, ih = h - pad * 1.7, r = fit(prep, iw, ih, base), s = r.size;
     let top = centred && !this.atTop ? y + (h - r.lines.length * s * LINE) / 2 : y + pad * 0.8;
     for (const ln of r.lines) {
-      await this.line(ln, x + pad, this.H - (top + s * (LINE / 2 + 0.35)), iw, s, colour, bold, centred);
+      await this.line(ln, x + pad, this.H - (top + s * (LINE / 2 + 0.35)), iw, s, colour, bold, centred, heft);
       top += s * LINE;
     }
     this.height = top - y;
     return !!r.tiny;
   }
-  async line({ p, from, to }, x, y, width, s, colour, bold, centred) {
+  async line({ p, from, to }, x, y, width, s, colour, bold, centred, heft) {
     while (to > from && p.parts[to - 1].s === ' ') to--;
     if (to <= from) return;
     const parts = p.parts.slice(from, to), a = parts[0].at, z = parts.at(-1).at + parts.at(-1).s.length;
@@ -343,12 +344,12 @@ class Page {
     const spare = width - runs.reduce((t, r) => t + r.w, 0) * s;
     let cx = centred ? x + spare / 2 : p.rtl ? x + spare : x;
     for (const r of runs) {
-      if (r.f) this.glyphRun(r, cx, y, s, colour, bold && !HEAVY.has(r.font));
+      if (r.f) this.glyphRun(r, cx, y, s, colour, bold ? (HEAVY.has(r.font) ? 0 : 0.035) : heft);
       else await this.picture(r, cx, y, s, colour, bold);
       cx += r.w * s;
     }
   }
-  glyphRun({ f, str, glyphs }, x, y, s, colour, thicken) {
+  glyphRun({ f, str, glyphs }, x, y, s, colour, outline) { // outline: as a part of the text's size
     let u = this.used.get(f.name);
     if (!u) this.used.set(f.name, u = { f, id: `F${this.used.size + 1}`, glyphs: new Map([[0, '']]) });
     // which characters each glyph stands for, so the text can be searched and copied
@@ -363,7 +364,7 @@ class Page {
     }
     const o = this.ops;
     if (!plain) o.push(`/Span << /ActualText <FEFF${utf16(str)}> >> BDC`);
-    o.push(`BT /${u.id} ${num(s)} Tf ${rgb(colour)} rg` + (thicken ? ` 2 Tr ${rgb(colour)} RG ${num(s * 0.035)} w` : ' 0 Tr'), `1 0 0 1 ${num(x)} ${num(y)} Tm`);
+    o.push(`BT /${u.id} ${num(s)} Tf ${rgb(colour)} rg` + (outline ? ` 2 Tr ${rgb(colour)} RG ${num(s * outline)} w` : ' 0 Tr'), `1 0 0 1 ${num(x)} ${num(y)} Tm`);
     let pos = 0, at = 0, rise = 0, tj = '';
     const flush = () => { if (tj) o.push(`[${tj}] TJ`); tj = ''; };
     for (const g of glyphs) {
@@ -392,7 +393,7 @@ class Page {
 // The same page, kept as shapes for a picture. Letters become outlines, so they look the same everywhere.
 class Shapes extends Page {
   cell(x, y, w, h, fill, stroke, line) { this.ops.push({ d: box(x, y, w, h, 4), fill, stroke, line }); }
-  glyphRun({ f, glyphs }, x, y, s, colour, thicken) {
+  glyphRun({ f, glyphs }, x, y, s, colour, outline) { // outline: as a part of the text's size
     f.paths ??= new Map();
     const k = s / f.upem;
     let d = '', pos = 0;
@@ -402,7 +403,7 @@ class Shapes extends Page {
       d += f.paths.get(g.g).replace(/(-?[\d.]+)[ ,](-?[\d.]+)/g, (_, a, b) => `${+(gx + a * k).toFixed(2)} ${+(gy - b * k).toFixed(2)} `);
       pos += g.a;
     }
-    if (d) this.ops.push({ d, fill: colour, stroke: thicken ? colour : null, line: s * 0.035 });
+    if (d) this.ops.push({ d, fill: colour, stroke: outline ? colour : null, line: s * outline });
   }
   async picture(run, x, y, s, colour, bold) {
     const image = paint(run, s, colour, bold);
@@ -462,7 +463,7 @@ async function layOut(page, doc, W, H, form = SHEET) { // returns the places who
       cell(bx, by, bw, nh, c.strong, c.edge);
       await page.text(area.name, bx, by, bw, nh, c.text, size.name, true, true);
       cell(bx, by + nh + thin, bw, bh - nh - thin, c.light, c.edge);
-      if (await page.text(area.freeText, bx, by + nh + thin, bw, bh - nh - thin, c.text, size.open, false)) small.push(`the free space in ${label}`);
+      if (await page.text(area.freeText, bx, by + nh + thin, bw, bh - nh - thin, c.action, size.open, false, false, HEFT)) small.push(`the free space in ${label}`);
     } else {
       cell(nx, ny, cw, ch, c.strong, c.edge);
       await page.text(area.name, nx, ny, cw, ch, c.text, size.name, true, true);
@@ -470,8 +471,8 @@ async function layOut(page, doc, W, H, form = SHEET) { // returns the places who
         const [x, y] = spot(bx, by, PLACES[k]);
         cell(x, y, cw, ch, c.light, c.edge);
         const head = doc.prompts[k].trim();
-        const a = await page.text(head, x, y, cw, item.trim() ? ch * form.head : ch, c.text, size.prompt, true), used = Math.max(0, page.height - pad * 0.5);
-        const b = await page.text(item, x, y + used, cw, ch - used, c.text, head ? size.item : size.open, false);
+        const a = await page.text(head, x, y, cw, item.trim() ? ch * form.head : ch, c.prompt, size.prompt, false), used = Math.max(0, page.height - pad * 0.5);
+        const b = await page.text(item, x, y + used, cw, ch - used, c.action, head ? size.item : size.open, false, false, HEFT);
         if (a || b) small.push(`“${head || `place ${k + 1}`}” in ${label}`);
       }
     }
