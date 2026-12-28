@@ -36,5 +36,5 @@ fonts/OFL-CormorantGaramond.txt Cormorant Garamond (enlarged)
 fonts/OFL-Caveat.txt            Caveat (enlarged)
 fonts/OFL-Kalam.txt             Kalam (Latin letters only)
 fonts/OFL-Noto.txt              the Noto fonts
-lib/LICENSE-harfbuzzjs.txt      HarfBuzz
-lib/LICENSE-bidi-js.txt         bidi-js
+lib/LICENSE-harfbuzzjs.txt      HarfBuzz (harfbuzzjs 1.6.4, unchanged)
+lib/LICENSE-bidi-js.txt         bidi-js (1.0.3, unchanged)

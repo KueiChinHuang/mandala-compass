@@ -4,7 +4,8 @@ import { DEFAULT_LETTERING, letteringOf } from './letterings.js';
 import { DEFAULT_THEME, themeOf } from './themes.js';
 
 // APP marks the JSON files. It is not the name people see: keep it, or files made earlier no longer open.
-const APP = 'mandala-worksheet', VERSION = 6, LONGEST = 20000;
+const APP = 'mandala-worksheet', VERSION = 6;
+export const LONGEST = 20000; // characters in one space; the page stops there too, so a file made here always opens again
 
 export const blank = () => ({
   theme: DEFAULT_THEME,
@@ -51,7 +52,10 @@ export function fileName(title, ext, more = '', now = new Date()) {
 
 // The whole chart as Markdown that makes sense on its own, for giving to an AI or keeping as notes.
 export function markdown(doc) {
-  const safe = t => t.replace(/\r\n?/g, '\n').replace(/[\\*`<]/g, '\\$&').replace(/^(\s*)#/gm, '$1\\#').trim();
+  // Links and pictures stay plain words, so nothing loads from elsewhere when the notes are read. Invisible "tag" letters, which
+  // can hide a message to an AI, are left out, except in the flags of England, Scotland and Wales, which are made of them.
+  const safe = t => t.replace(/(\u{1F3F4}[\u{E0030}-\u{E0039}\u{E0061}-\u{E007A}]{3,6}\u{E007F})|[\u{E0000}-\u{E007F}]/gu, '$1')
+    .replace(/\r\n?/g, '\n').replace(/[\\*`<[\]]/g, '\\$&').replace(/^(\s*)#/gm, '$1\\#').trim();
   const line = t => safe(t).replace(/\s*\n\s*/g, ' ');
   const out = [`# ${line(doc.title) || DEFAULT_TITLE}`,
     `This is a mandala compass: one word or idea in the centre, 8 areas around it, and the same 8 ${WORD.many} in every area with my own actions under them. Anything left open is open on purpose.`,

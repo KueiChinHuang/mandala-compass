@@ -1,7 +1,7 @@
 // Runs every test, or only the ones named: node tests/run.js full pen
 const { spawnSync, spawn } = require('child_process');
 const path = require('path');
-const TESTS = ['full', 'example', 'clear', 'hints', 'names', 'blank', 'pen', 'themes', 'letterings', 'tip', 'sweep', 'sweep claude'];
+const TESTS = ['full', 'safety', 'example', 'clear', 'hints', 'names', 'blank', 'pen', 'themes', 'letterings', 'tip', 'sweep', 'sweep claude'];
 const named = process.argv.slice(2);
 const list = named.length ? TESTS.filter(t => named.includes(t.split(' ')[0])) : TESTS;
 const server = process.env.BASE ? null : spawn(process.execPath, [path.join(__dirname, 'serve.js')], { stdio: 'ignore' });

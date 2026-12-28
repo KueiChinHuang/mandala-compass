@@ -1,7 +1,7 @@
 import { APP_NAME, CREDIT, PLACES, WORD, CENTRE_PLACEHOLDER, DEFAULT_TITLE, BLANK_HINT } from './settings.js';
 import { LETTERINGS, letteringOf } from './letterings.js';
 import { THEMES, themeOf } from './themes.js';
-import { blank, CLEAR, fileName, hasWords, markdown, read, write } from './file.js';
+import { blank, CLEAR, fileName, hasWords, LONGEST, markdown, read, write } from './file.js';
 import { closePanel, isOpen, openPanel } from './popover.js';
 
 const $ = id => document.getElementById(id);
@@ -231,10 +231,11 @@ function drag(e, handle, area, item) {
 // ---------- Writing ----------
 function field({ id, of = id.replace(/-twin$/, ''), label, value, oneLine, placeholder = '', set, focus, blur = () => {} }) {
   return el('textarea', {
-    id, value, placeholder, rows: 1, dir: 'auto', 'aria-label': label, autocomplete: 'off', data: { f: of },
+    id, value, placeholder, maxLength: LONGEST, rows: 1, dir: 'auto', 'aria-label': label, autocomplete: 'off', data: { f: of },
     on: {
       input: e => {
         if (oneLine && /[\r\n]/.test(e.target.value)) e.target.value = e.target.value.replace(/\s*[\r\n]+\s*/g, ' ');
+        if (e.target.value.length >= LONGEST) toast('This space is full now, so anything after this point isn’t kept. Another space can hold the rest.', true);
         set(e.target.value);
         log(e.target.dataset.f);
         for (const t of document.querySelectorAll(`textarea[data-f="${e.target.dataset.f}"]`)) { if (t !== e.target) t.value = e.target.value; fit(t); }

@@ -417,7 +417,7 @@ export async function makePicture(doc, type) { // 'svg' or 'png'
     const body = page.ops.map(o => (o.image
       ? `<image x="${num(o.x)}" y="${num(o.y)}" width="${num(o.w)}" height="${num(o.h)}" href="${o.image.toDataURL('image/png')}"/>`
       : `<path d="${o.d.trim()}" fill="${o.fill}"${o.stroke ? ` stroke="${o.stroke}" stroke-width="${num(o.line)}" stroke-linejoin="round"` : ''}/>`));
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${PICTURE_WIDTH}" height="${Math.round(H * scale)}" viewBox="0 0 ${W} ${H}">\n<title>${titleOf(doc).replace(/[&<>]/g, c => `&#${c.charCodeAt(0)};`).replace(/[\u0000-\u001f]/g, ' ')}</title>\n<rect width="${W}" height="${H}" fill="#FFFFFF"/>\n${body.join('\n')}\n</svg>\n`;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${PICTURE_WIDTH}" height="${Math.round(H * scale)}" viewBox="0 0 ${W} ${H}">\n<title>${titleOf(doc).replace(/[&<>]/g, c => `&#${c.charCodeAt(0)};`).replace(/[\u0000-\u001f\ufffe\uffff]/g, ' ')}</title>\n<rect width="${W}" height="${H}" fill="#FFFFFF"/>\n${body.join('\n')}\n</svg>\n`;
     return { blob: new Blob([svg], { type: 'image/svg+xml' }), small };
   }
   const c = document.createElement('canvas');
