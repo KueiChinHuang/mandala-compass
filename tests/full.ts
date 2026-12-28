@@ -392,6 +392,11 @@ const b = await chromium.launch();
   await p.screenshot({ path: OUT + 'n2.png', fullPage: true });
   await p.tap('#open-2');
   ok('action moved with title', (await p.inputValue('#item-2-2')) === 'kite');
+  await p.setViewportSize({ width: 800, height: 740 });
+  await p.waitForTimeout(200);
+  ok('a wider window shows the area and its controls', (await p.isVisible('.panel #free-switch')) && (await p.inputValue('#item-2-2')) === 'kite');
+  await p.setViewportSize({ width: 360, height: 740 });
+  await p.waitForTimeout(200);
   await p.tap('#export');
   await p.screenshot({ path: OUT + 'm2.png' });
   for (const [id, end] of [
