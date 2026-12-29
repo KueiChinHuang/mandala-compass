@@ -6,8 +6,9 @@
 //             text    on both of them        edge   an outline round each cell (optional)
 //             mark    highlights and buttons on the page, never printed (optional, else the same as strong)
 //   centre  light (fill), strong (outline) and text, which the title uses too
-// Two more tones are worked out from these, in every theme: action, a much darker shade of text for what people write,
-// and prompt, a softer one for the small titles above it. So the actions are what the eye finds first.
+// Three more tones are worked out from these, in every theme: name, a darker shade of text for the area names, action, a
+// much darker one for what people write, and prompt, a softer one for the small titles above it. The names are also bold
+// and larger, so the eye finds them first, then the actions.
 // Keep text at a contrast of 4.5 or more on the strong colour; tests/themes.js checks it.
 
 const areas = rows => rows.map(([strong, light, text]) => ({ strong, light, text }));
@@ -30,6 +31,7 @@ function towards(from, to, cell, allowed, most) {
 }
 const withTones = c => ({
   ...c,
+  name: towards(c.text, '#000000', c.strong, x => x <= 8, 0.6),
   action: towards(c.text, '#000000', c.light, x => x <= 12, 0.7),
   prompt: towards(c.text, c.light, c.light, x => x >= 4.6, 0.6),
 });

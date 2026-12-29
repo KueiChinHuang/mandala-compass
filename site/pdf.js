@@ -13,7 +13,6 @@ const SHEET = { margin: 20, top: 46, titleAt: 13.9, bottom: 38, thin: 2.3, wide:
 // Room for a pen: the words are smaller next to the cells and sit at the top, so the rest stays open.
 // The page has the shape of A4 and A3, and it is all shapes and letters, so it can be printed or zoomed to any size.
 const PEN = { margin: 20, top: 38, titleAt: 10, bottom: 42, thin: 2.6, wide: 12, pad: 5.5, head: 0.4, atTop: true, size: { credit: 5.5, title: 13, centre: 11, name: 9.4, prompt: 5.4, item: 7.7, open: 7.7 } };
-const HEFT = 0.022; // what people write is a little bolder than the small titles, as on the page
 const LINE = 1.28;
 const PICTURE_WIDTH = 3456; // pixels
 const READABLE = 5; // points; smaller text is still printed, and reported
@@ -21,7 +20,7 @@ const READABLE = 5; // points; smaller text is still printed, and reported
 const SMALL = ['NotoSans', 'NotoSansArabic', 'NotoSansHebrew', 'NotoSansThai'];
 const SIGNS = ['NotoSansSymbols', 'NotoSansSymbols2', 'NotoSansMath', 'NotoEmoji'];
 const TC = ['NotoSansTC-common', 'NotoSansTC'];
-const BOLD = new Map(LETTERINGS.map(l => [l.regular, l.bold])), HEAVY = new Set(BOLD.values()); // other fonts are thickened a little instead
+const BOLD = new Map(LETTERINGS.map(l => [l.regular, l.bold])), HEAVY = new Map(LETTERINGS.map(l => [l.bold, l.extra ?? 0])); // other fonts are thickened a little instead
 const PICTURE = 'picture'; // text no font here covers: drawn with the device's own fonts
 
 const bidi = bidiFactory();
@@ -303,20 +302,20 @@ class Page {
     if (stroke) this.ops.push(`${rgb(stroke)} RG ${num(line)} w ${pdfPath(box(x, this.H - y - h, w, h, 4))} B`);
     else this.ops.push(`${pdfPath(box(x, this.H - y - h, w, h, 4))} f`);
   }
-  async text(raw, x, y, w, h, colour, base, bold, centred, heft = 0) { // heft: a thin line round each letter, for a weight in between
+  async text(raw, x, y, w, h, colour, base, bold, centred) {
     this.height = 0; // how much of the cell the text took
     if (!raw.trim()) return false;
     const prep = await prepare(this.E, raw, bold, this.lettering);
     const { pad } = this, iw = w - pad * 2, ih = h - pad * 1.7, r = fit(prep, iw, ih, base), s = r.size;
     let top = centred && !this.atTop ? y + (h - r.lines.length * s * LINE) / 2 : y + pad * 0.8;
     for (const ln of r.lines) {
-      await this.line(ln, x + pad, this.H - (top + s * (LINE / 2 + 0.35)), iw, s, colour, bold, centred, heft);
+      await this.line(ln, x + pad, this.H - (top + s * (LINE / 2 + 0.35)), iw, s, colour, bold, centred);
       top += s * LINE;
     }
     this.height = top - y;
     return !!r.tiny;
   }
-  async line({ p, from, to }, x, y, width, s, colour, bold, centred, heft) {
+  async line({ p, from, to }, x, y, width, s, colour, bold, centred) {
     while (to > from && p.parts[to - 1].s === ' ') to--;
     if (to <= from) return;
     const parts = p.parts.slice(from, to), a = parts[0].at, z = parts.at(-1).at + parts.at(-1).s.length;
@@ -344,7 +343,7 @@ class Page {
     const spare = width - runs.reduce((t, r) => t + r.w, 0) * s;
     let cx = centred ? x + spare / 2 : p.rtl ? x + spare : x;
     for (const r of runs) {
-      if (r.f) this.glyphRun(r, cx, y, s, colour, bold ? (HEAVY.has(r.font) ? 0 : 0.035) : heft);
+      if (r.f) this.glyphRun(r, cx, y, s, colour, bold ? HEAVY.get(r.font) ?? 0.035 : 0);
       else await this.picture(r, cx, y, s, colour, bold);
       cx += r.w * s;
     }
@@ -457,22 +456,22 @@ async function layOut(page, doc, W, H, form = SHEET) { // returns the places who
     const c = areas[i], label = area.name.trim() || `area ${i + 1}`;
     const [bx, by] = corner(PLACES[i]), [cx, cy] = spot(mx, my, PLACES[i]), [nx, ny] = spot(bx, by, 4);
     cell(cx, cy, cw, ch, c.strong, c.edge);
-    if (await page.text(area.name, cx, cy, cw, ch, c.text, size.name, true, true)) small.push(`the name of area ${i + 1}`);
+    if (await page.text(area.name, cx, cy, cw, ch, c.name, size.name, true, true)) small.push(`the name of area ${i + 1}`);
     if (area.free) {
       const nh = ch * 0.5;
       cell(bx, by, bw, nh, c.strong, c.edge);
-      await page.text(area.name, bx, by, bw, nh, c.text, size.name, true, true);
+      await page.text(area.name, bx, by, bw, nh, c.name, size.name, true, true);
       cell(bx, by + nh + thin, bw, bh - nh - thin, c.light, c.edge);
-      if (await page.text(area.freeText, bx, by + nh + thin, bw, bh - nh - thin, c.action, size.open, false, false, HEFT)) small.push(`the free space in ${label}`);
+      if (await page.text(area.freeText, bx, by + nh + thin, bw, bh - nh - thin, c.action, size.open)) small.push(`the free space in ${label}`);
     } else {
       cell(nx, ny, cw, ch, c.strong, c.edge);
-      await page.text(area.name, nx, ny, cw, ch, c.text, size.name, true, true);
+      await page.text(area.name, nx, ny, cw, ch, c.name, size.name, true, true);
       for (const [k, item] of area.items.entries()) {
         const [x, y] = spot(bx, by, PLACES[k]);
         cell(x, y, cw, ch, c.light, c.edge);
         const head = doc.prompts[k].trim();
         const a = await page.text(head, x, y, cw, item.trim() ? ch * form.head : ch, c.prompt, size.prompt, false), used = Math.max(0, page.height - pad * 0.27);
-        const b = await page.text(item, x, y + used, cw, ch - used, c.action, head ? size.item : size.open, false, false, HEFT);
+        const b = await page.text(item, x, y + used, cw, ch - used, c.action, head ? size.item : size.open);
         if (a || b) small.push(`“${head || `place ${k + 1}`}” in ${label}`);
       }
     }

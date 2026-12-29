@@ -25,7 +25,7 @@ const el = (tag, props = {}, ...kids) => {
   return n;
 };
 // A tinted part of the page points at the colours of its place; paintTheme() says what those are.
-const TONES = ['strong', 'light', 'text', 'action', 'prompt', 'edge', 'mark'];
+const TONES = ['strong', 'light', 'text', 'name', 'action', 'prompt', 'edge', 'mark'];
 const tint = (n, place) => { for (const k of TONES) n.style.setProperty(`--${k}`, `var(--${place}-${k})`); return n; };
 const tintCentre = n => tint(n, 'centre');
 function paintTheme() {
@@ -44,6 +44,7 @@ function paintLettering() {
   lettered = doc.lettering;
   const f = family(letteringOf(lettered)), now = lettered;
   document.documentElement.style.setProperty('--lettering', f);
+  document.documentElement.style.setProperty('--extra', `${letteringOf(lettered).extra ?? 0}em`);
   // widths differ, so fit the text again once the font is here
   Promise.all(['400', '600'].map(w => document.fonts.load(`${w} 16px ${f}`))).catch(() => {}).then(() => { if (wide && now === doc.lettering) fitAll(); });
 }

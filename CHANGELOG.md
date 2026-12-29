@@ -6,7 +6,7 @@ What you would notice when using Mandala Compass, newest first.
 
 These changes are already on the live page.
 
-- What you write is easier to read, on the page and in every download: darker and bolder, under smaller, lighter prompts. Area names are larger, and always larger than what you write.
+- What you write is easier to read, on the page and in every download: darker, under smaller, lighter prompts. Area names stand out most: larger, bolder and darker than before.
 - The browser tab has its own icon, a small mandala. So does your home screen, if you add the page to an iPhone or iPad.
 - The browser tab shows your sheet's title.
 - Downloads are named after your sheet's title, with the date and time.

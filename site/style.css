@@ -94,12 +94,13 @@ main { scroll-margin-top: 66px; max-width: 1500px; margin: auto; padding: 0 20px
 .cell.title { background: none; box-shadow: none; font-weight: 600; height: max(44px, 3.5cqw); margin: -.4cqw 0 .8cqw; }
 .cell.title:hover { background: color-mix(in srgb, var(--strong) 18%, #fff); }
 .cell.title textarea::placeholder { opacity: 1; font-weight: 600; } /* it prints, so it is not pale */
-.cell.name textarea, .cell.centre textarea, .cell.title textarea { text-align: center; padding-bottom: 0; }
+.cell.name textarea, .cell.centre textarea, .cell.title textarea { text-align: center; padding-bottom: 0; -webkit-text-stroke: var(--extra, 0); }
+.cell textarea::placeholder { -webkit-text-stroke: 0; }
 .ruler { position: absolute; left: -9999px; top: 0; visibility: hidden; white-space: pre-wrap; overflow-wrap: break-word; }
 .cell textarea { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; border: 0; border-radius: inherit; resize: none; background: none; color: inherit; font: inherit;
   line-height: 1.28; padding: .7cqw var(--pad); overflow: auto; overflow-wrap: break-word; scrollbar-width: none; font-size: var(--fs); }
 .cell { --base: clamp(12px, 1.02cqw, 15px); --fs: var(--base); --shrink: .72; --pad: .75cqw; } /* --shrink: how far fit() in app.js may go */
-.cell.name { --base: clamp(15.3px, 1.29cqw, 18.6px); --shrink: .82; } /* even when it shrinks, a name is never smaller than what people write */
+.cell.name { color: var(--name); --base: clamp(15.3px, 1.29cqw, 18.6px); --shrink: .82; } /* even when it shrinks, a name is never smaller than what people write */
 .cell.centre { --base: clamp(18.5px, 1.55cqw, 23px); }
 .cell.title { --base: clamp(20px, 1.9cqw, 28px); }
 .cell textarea { scroll-margin: 76px 0 20px; }
@@ -122,10 +123,9 @@ textarea::placeholder { color: currentColor; opacity: .62; font-weight: 400; fon
 .wide .cell.item textarea { position: static; flex: 1; min-height: 0; padding-block: calc(var(--pad) - .29em); }
 .wide .cell.item textarea:not(.prompt) { margin-top: calc(.29 * var(--small) - var(--pad)); }
 .wide .cell.item .prompt { flex: none; height: 2em; color: var(--prompt); font-size: var(--small); overflow: hidden; }
-/* What people write stands out: darker, a little larger and a little bolder. No font here has a weight in between, so a thin line round each letter adds it. */
+/* What people write stands out from the prompts by its darker colour. Its weight stays regular, so the area names lead. */
 .cell.item { --base: clamp(12.5px, 1.05cqw, 15.2px); --label: .72; --small: max(8.5px, min(var(--base) * var(--label), var(--fs) * .88)); }
-.wide .cell.item textarea:not(.prompt), .free .cell:not(.name) textarea { color: var(--action); -webkit-text-stroke: .022em; }
-.cell textarea::placeholder { -webkit-text-stroke: 0; }
+.wide .cell.item textarea:not(.prompt), .free .cell:not(.name) textarea { color: var(--action); }
 .wide .cell.item .prompt::placeholder { opacity: 0; }
 .wide .sel .cell.item .prompt::placeholder, .wide .cell.item:hover .prompt::placeholder { opacity: .7; }
 .narrow .cell.item, .narrow .free .cell:not(.name) { color: var(--action); }
@@ -134,8 +134,7 @@ textarea::placeholder { color: currentColor; opacity: .62; font-weight: 400; fon
 .card.plain { background: #fff; color: #5A4030; }
 .card.plain textarea { background: #F6F1EA; }
 .card label { padding: 8px 12px 0; font-size: 13px; color: var(--prompt); }
-.card.solo:not(.name) textarea { color: var(--action); -webkit-text-stroke: .022em; }
-.card.solo textarea::placeholder { -webkit-text-stroke: 0; }
+.card.solo:not(.name) textarea { color: var(--action); }
 
 /* titles are lit up in every area while one is edited */
 .cell.shared { box-shadow: inset 0 0 0 2px var(--mark); }
@@ -214,7 +213,7 @@ textarea::placeholder { color: currentColor; opacity: .62; font-weight: 400; fon
 .field textarea { background: #fff; color: #5A4030; border-color: #5A4030; font-weight: 600; }
 .card { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 4px; align-items: center; padding: 4px; border-radius: 12px; background: var(--light); color: var(--text); box-shadow: inset 0 0 0 1px var(--edge, transparent); }
 .card.name { background: var(--strong); }
-.card.name textarea { font-weight: 600; }
+.card.name textarea { font-weight: 600; color: var(--name); }
 .card textarea { background: rgb(255 255 255 / .55); }
 .card .grip { position: static; visibility: visible; width: 44px; height: 44px; }
 .card .moves { display: flex; }
