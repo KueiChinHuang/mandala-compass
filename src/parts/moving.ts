@@ -18,8 +18,8 @@ export function grip(area: number | null, item: number | null, twin = ''): HTMLB
   const m: Moving = { area, item, twin };
   const what = item === null ? nameOf(m) : `${nameOf(m)} in every area`;
   return el('button', {
-    type: 'button', className: 'grip', id: gripId(m), title: item === null ? 'Drag to move, or click for buttons' : 'Drag to move in every area, or click for buttons',
-    'aria-label': `Move ${what}. Drag, use the arrow keys, or select it for buttons.`,
+    type: 'button', className: 'grip', id: gripId(m), title: item === null ? 'Drag to move, or click to choose' : 'Drag to move in every area, or click to choose',
+    'aria-label': `Move ${what}. Drag, use the arrow keys, or select it to choose.`,
     on: {
       keydown: e => {
         const by = ({ ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 } as Record<string, number>)[e.key];
@@ -42,13 +42,19 @@ export function grip(area: number | null, item: number | null, twin = ''): HTMLB
 function openMoves(b: HTMLElement, m: Moving, want = 0): void { // want: the button to go on with after a move
   store.select(m.area, m.item);
   const at = placeOf(m);
-  const button = (by: number, text: string) => el('button', { type: 'button', id: `pop-${by}`, textContent: text, disabled: at + by < 0 || at + by > 7, on: { click: () => {
-    move(m, by);
-    const next = movedBy(m, by), dots = $(gripId(next));
-    if (dots) openMoves(dots, next, by);
-  } } });
+  // A move is a trade with the place before or after, so each button names what is there
+  const button = (by: number) => {
+    const other = movedBy(m, by);
+    if (at + by < 0 || at + by > 7) return null;
+    const arrow = el('span', { 'aria-hidden': 'true', textContent: by < 0 ? '←' : '→' }), name = el('span', { textContent: nameOf(other) });
+    return el('button', { type: 'button', id: `pop-${by}`, 'aria-label': `Trade places with ${nameOf(other)}`, on: { click: () => {
+      move(m, by);
+      const dots = $(gripId(other));
+      if (dots) openMoves(dots, other, by);
+    } } }, ...(by < 0 ? [arrow, name] : [name, arrow]));
+  };
   const box = el('div', { className: 'pop moving', role: 'group', 'aria-label': `Move ${nameOf(m)}` },
-    el('span', { textContent: m.item === null ? 'Move this area' : 'Move in every area' }), button(-1, '← Earlier'), button(1, 'Later →'));
+    el('span', { textContent: m.item === null ? 'Trade places with' : 'Trade places in every area with' }), button(-1), button(1));
   const sheet = b.closest<HTMLElement>('.sheet')!;
   sheet.append(box);
   const g = b.getBoundingClientRect(), s = sheet.getBoundingClientRect();
@@ -56,7 +62,7 @@ function openMoves(b: HTMLElement, m: Moving, want = 0): void { // want: the but
   box.style.left = `${Math.min(Math.max(g.right - s.left - box.offsetWidth, 6), s.width - box.offsetWidth - 6)}px`;
   box.style.top = `${below ? g.bottom - s.top + 4 : g.top - s.top - box.offsetHeight - 4}px`;
   openPanel(b, box, () => box.remove());
-  const all = [...box.querySelectorAll<HTMLElement>('button:not(:disabled)')];
+  const all = [...box.querySelectorAll<HTMLElement>('button')];
   (all.find(x => x.id === `pop-${want}`) ?? all[0])?.focus({ preventScroll: true });
 }
 

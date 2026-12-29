@@ -127,7 +127,7 @@ class Store {
     this.log();
     this.sel = { area: i, item: null };
     this.draw();
-    say(on ? 'Free space on. What you wrote is kept.' : 'Free space off. What you wrote is back.');
+    say(on ? 'One open box. What you wrote in the small boxes is kept.' : '8 small boxes. What you wrote in them is back.');
   }
   // Another sheet, as one step that Undo brings back
   replace(next: Sheet, back = true): void { // back: to the whole chart

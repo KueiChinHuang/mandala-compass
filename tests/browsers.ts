@@ -38,11 +38,11 @@ for (const name of process.argv.slice(2)) {
   check('undo', (await p.inputValue('#item-0-0')) === 'Nap');
   await p.click('#redo');
   await p.click('#name-0');
-  await p.click('#free-switch');
+  await p.click('#shape-open');
   await p.click('#free-0');
   await p.keyboard.type('hi');
-  await p.click('#free-switch');
-  check('free space keeps the actions', (await p.inputValue('#item-0-3')) === 'Nap');
+  await p.click('#shape-boxes');
+  check('one open box keeps the actions', (await p.inputValue('#item-0-3')) === 'Nap');
 
   await p.setInputFiles('#file', { name: 'a.json', mimeType: 'application/json', buffer: Buffer.from(S) });
   await p.click('#ask-yes');

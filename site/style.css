@@ -65,18 +65,15 @@ main { scroll-margin-top: 66px; max-width: 1500px; margin: auto; padding: 0 20px
 .panel > :not(b) { flex: none; }
 .panel button { border-color: transparent; background: var(--mark); }
 .panel button:hover:not(:disabled) { border-color: currentColor; }
-.panel .switch input:not(:checked) { background: color-mix(in srgb, var(--text) 45%, var(--light)); }
-.panel .switch input:checked { background: var(--text); }
-#larger { display: inline-flex; gap: 7px; align-items: center; }
-#larger svg { width: 16px; height: 16px; fill: currentColor; }
-.move { display: flex; gap: 5px; align-items: center; }
-.move > span { margin-right: 3px; }
-.arrow { min-width: 44px; padding: 0; font-size: 18px; }
-.switch { display: inline-flex; gap: 10px; align-items: center; min-height: 44px; cursor: pointer; }
-.switch input { appearance: none; width: 42px; height: 24px; margin: 0; border-radius: 12px; background: var(--line); position: relative; cursor: pointer; transition: background .15s; flex: none; }
-.switch input::before { content: ""; position: absolute; width: 18px; height: 18px; left: 3px; top: 3px; border-radius: 50%; background: #fff; transition: left .15s; }
-.switch input:checked { background: light-dark(#5A4030, #A88468); }
-.switch input:checked::before { left: 21px; }
+#zoom { display: inline-flex; gap: 7px; align-items: center; background: none; }
+#zoom svg { width: 16px; height: 16px; fill: currentColor; }
+.shape { display: flex; gap: 2px; }
+.shape label { position: relative; display: flex; gap: 8px; align-items: center; justify-content: center; min-height: 44px; padding: 0 12px; border-radius: 10px; }
+.shape label:hover { box-shadow: inset 0 0 0 1px currentColor; }
+.shape label:has(:checked) { background: var(--mark); font-weight: 600; }
+.shape label:has(:focus-visible) { outline: 2.5px solid currentColor; outline-offset: -2.5px; }
+.shape input { appearance: none; position: absolute; inset: 0; margin: 0; border-radius: inherit; outline: 0; cursor: pointer; }
+.shape svg { width: 18px; height: 18px; fill: currentColor; flex: none; }
 
 /* below everything, and never in the files */
 #about { max-width: 640px; margin: 8px auto 0; padding: 20px 20px 40px; font-size: 15px; color: var(--soft); }
@@ -152,7 +149,10 @@ textarea::placeholder { color: currentColor; opacity: .62; font-weight: 400; fon
 
 /* what opens on the chart: move buttons beside the dots, and the colour themes */
 .pop { position: absolute; z-index: 4; display: grid; gap: 6px; padding: 8px; border-radius: 14px; background: #fff; color: #5A4030; box-shadow: 0 0 0 1px #CDBFB1, 0 8px 24px rgb(60 40 20 / .25); font-size: 15px; white-space: nowrap; }
-.pop.moving { grid-template-columns: 1fr 1fr; }
+.pop.moving { grid-template-columns: auto auto; }
+.moving button:only-of-type { grid-column: 1 / -1; }
+.moving button { display: flex; gap: 7px; justify-content: center; align-items: center; }
+.moving button span:not([aria-hidden]) { max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
 .pop > span { grid-column: 1 / -1; padding: 0 4px; font-size: 14px; }
 .pop button { background: #F3EBE1; border-color: transparent; padding: 0 12px; }
 .pop button:hover:not(:disabled) { border-color: #6F5A4A; }
@@ -225,9 +225,8 @@ textarea::placeholder { color: currentColor; opacity: .62; font-weight: 400; fon
 .card.solo { grid-template-columns: minmax(0, 1fr); }
 .card.solo textarea.big { min-height: 220px; }
 .this-area { display: grid; border-radius: 12px; background: var(--light); color: var(--text); box-shadow: inset 0 0 0 1px var(--edge); }
-.this-area .switch { padding: 4px 16px; min-height: 52px; }
-.this-area .switch input:not(:checked) { background: color-mix(in srgb, var(--text) 45%, var(--light)); }
-.this-area .switch input:checked { background: var(--text); }
+.this-area .shape { padding: 4px; }
+.this-area .shape label { flex: 1; padding: 0 4px; white-space: nowrap; }
 .card .add { justify-self: start; border: 0; background: none; padding: 0 12px; font-size: 15px; text-decoration: underline; text-underline-offset: 3px; }
 .row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; }
 
@@ -255,7 +254,7 @@ dialog .row { justify-content: flex-end; }
   #look { margin-right: 0; }
   .panel { gap: 10px; padding-left: 12px; }
 }
-@media (max-width: 859px) { .move > span { display: none; } #larger { padding: 0; width: 44px; justify-content: center; } #larger span { display: none; } }
+@media (max-width: 859px) { .shape { gap: 0; } .panel .shape label { padding: 0 10px; } .panel .shape svg, #zoom span { display: none; } #zoom { padding: 0; width: 44px; justify-content: center; } }
 /* phones: the file on top, your steps by the thumb. The same width as WIDE in app.ts. */
 @media (max-width: 699.98px) {
   .phone { display: inline; }

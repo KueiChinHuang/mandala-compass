@@ -22,7 +22,7 @@ for (const data of ['sample', 'blank']) {
       await p.setViewportSize({ width: w, height: 900 });
       await p.waitForTimeout(60);
       await p.click('#name-1');
-      if (mode === 'larger') await p.click('#larger');
+      if (mode === 'larger') await p.click('#zoom');
       await p.waitForTimeout(60);
       const geo = () =>
         p.evaluate(() =>

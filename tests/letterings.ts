@@ -96,7 +96,7 @@ await Promise.all(
     }
     if (w >= 700) {
       await p.click('#name-1');
-      await p.click('#larger');
+      await p.click('#zoom');
       await p.click('#prompt-1-2');
       ok(w + ' note keeps the page font', await p.evaluate(() => !getComputedStyle(document.querySelector('.tip')).fontFamily.includes('Sheet')));
       await p.click('#back');

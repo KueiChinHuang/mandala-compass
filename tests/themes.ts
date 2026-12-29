@@ -129,7 +129,7 @@ await Promise.all(
     ok(w + ' redo', (await c()) === css('#86ACC8'));
     if (w >= 700) {
       await p.click('#item-1-0');
-      await p.click('#larger');
+      await p.click('#zoom');
       ok(w + ' also in larger view', await p.isVisible('#style'));
       await p.screenshot({ path: `${OUT}th-${w}-larger.png` });
       await p.click('#back');
