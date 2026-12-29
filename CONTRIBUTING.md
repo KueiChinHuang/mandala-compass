@@ -56,10 +56,10 @@ It is something to read, not something the app installs. Where a guide and this 
 
 ## Pull requests
 
+- Every change gets its own pull request, however small, so anyone can look back at it.
 - One pull request has one purpose, and a title written like a commit message.
 - Merge with **Squash and merge**, which turns it into a single commit on `main`. If it holds several commits that are each clean on their own, use **Rebase and merge** to keep them.
 - Don't use "Create a merge commit". `main` stays one straight line that reads from top to bottom.
-- Small, tested changes can also go straight to `main` as one commit.
 - Commits already on `main` are never rewritten.
 
 ## Before a change goes to `main`
