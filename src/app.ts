@@ -64,8 +64,8 @@ if (/iPhone|iPad/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userA
 // The bar covers a strip of the window. When a key moves the focus to something under it, the page scrolls it clear.
 const clearOfBar = (n: Element) => {
   const { top, bottom, height } = n.getBoundingClientRect(), bar = document.querySelector('.bar')!.getBoundingClientRect(), space = 10;
-  const area = n.closest('[data-kind="area"]');
-  const gliding = area ? new DOMMatrix(getComputedStyle(area).transform).m42 : 0; // how far it still is from its place
+  const box = n.closest('[data-kind]');
+  const gliding = box ? new DOMMatrix(getComputedStyle(box).transform).m42 : 0; // how far it still is from its place
   const from = (store.wide ? Math.max(0, bar.bottom) : 0) + space, to = (!store.wide && bar.height ? bar.top : innerHeight) - space;
   if (top - gliding < from || height > to - from) scrollBy(0, top - gliding - from);
   else if (bottom - gliding > to) scrollBy(0, bottom - gliding - to);
