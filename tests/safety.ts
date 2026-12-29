@@ -46,8 +46,10 @@ const get = async (p: Watched, id: string) => {
   const [d] = await Promise.all([p.waitForEvent('download', { timeout: 60000 }), p.click('#export-' + id)]);
   return fs.readFileSync(await d.path());
 };
-const xml = (p: Watched, t: string | Buffer) =>
-  p.evaluate((t: string) => {
+// Read in an empty tab, because the page itself never turns text into elements
+const reader = await b.newPage();
+const xml = (t: string | Buffer) =>
+  reader.evaluate((t: string) => {
     const d = new DOMParser().parseFromString(t, 'image/svg+xml');
     return (
       !d.querySelector('parsererror') &&
@@ -61,7 +63,7 @@ await Promise.all([
   (async () => {
     const p = await fresh();
     ok('opens a file full of HTML', /^Welcome back/.test(await open(p, everywhere(HTML))));
-    ok('SVG holds only shapes', await xml(p, await get(p, 'svg')));
+    ok('SVG holds only shapes', await xml(await get(p, 'svg')));
     for (const id of ['pdf', 'pen']) {
       const f = (await get(p, id)).toString('latin1');
       ok(id + ' has no actions', f.startsWith('%PDF') && !/\/(JS|JavaScript|OpenAction|URI|Launch|AA)\b/.test(f));
@@ -82,7 +84,7 @@ await Promise.all([
   (async () => {
     const p = await fresh();
     await open(p, everywhere('a\u0000b\u0008c\uFFFEd\uFFFFe\uD800f\u202Eg'));
-    ok('SVG opens after odd characters', await xml(p, await get(p, 'svg')));
+    ok('SVG opens after odd characters', await xml(await get(p, 'svg')));
   })(),
   (async () => {
     const p = await fresh();
@@ -110,8 +112,22 @@ await Promise.all([
   (async () => {
     const p = await fresh();
     const r = await p.evaluate(async () => {
+      const refused = (run: () => void) => {
+        try {
+          run();
+          return false;
+        } catch {
+          return true;
+        }
+      };
+      const text = refused(() => {
+        document.createElement('div').innerHTML = '<b>words</b>';
+      });
       const s = document.createElement('script');
-      s.textContent = 'window.HACK=1';
+      const code = refused(() => {
+        s.textContent = 'window.HACK=1';
+      });
+      s.append('window.HACK=1');
       document.body.append(s);
       let sent = true;
       try {
@@ -119,8 +135,9 @@ await Promise.all([
       } catch {
         sent = false;
       }
-      return ['HACK' in window, sent];
+      return ['HACK' in window, sent, text, code];
     });
+    ok('the browser never reads text as elements or code', r[2] && r[3]);
     ok('the browser blocks added scripts and other sites', !r[0] && !r[1] && p.errs.some(e => /Content Security Policy/.test(e)));
   })(),
 ]);
@@ -135,7 +152,7 @@ const html = fs.readFileSync(SITE + 'index.html', 'utf8');
 ok(
   'the rules for the browser are the strict ones',
   html.includes(
-    `content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'"`,
+    `content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'"`,
   ),
 );
 ok('no script or style inside the page itself', !/<script(?![^>]*\bsrc=)|<style[ >]|\son\w+=|\sstyle=/i.test(html));
