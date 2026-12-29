@@ -31,7 +31,7 @@ await Promise.all(
     await p.goto(BASE);
     await p.waitForTimeout(300);
     const over = async () => {
-      if (w < 700) {
+      if (await p.isVisible('#more')) {
         await p.click('#more');
         await p.click('#more-clear');
       } else await p.click('#clear-open');

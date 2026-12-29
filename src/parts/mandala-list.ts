@@ -3,7 +3,7 @@ import { $, el, tint } from '../dom.js';
 import { DEFAULT_TITLE, PLACES, WORD } from '../settings.js';
 import { store, type Tab } from '../store.js';
 import { credit, shapeChoice, steps } from './controls.js';
-import { centreField, freeField, itemField, nameField, promptField, titleField } from './fields.js';
+import { centreField, freeField, itemField, nameField, promptField, rename, titleField } from './fields.js';
 import { grip } from './moving.js';
 import { Part } from './part.js';
 
@@ -12,7 +12,7 @@ export class MandalaList extends Part {
   private readonly chart = el('div', { className: 'chart', id: 'preview' });
 
   protected connected(signal: AbortSignal): void {
-    store.on('words', () => this.preview(), signal);
+    store.on('words', () => { this.preview(); rename(); }, signal);
     store.on('go', () => {
       const h = store.open === null ? $(`tab-${store.tab}`) : $('edit-title');
       h?.focus({ preventScroll: true });

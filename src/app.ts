@@ -14,12 +14,13 @@ import { closePanel } from './popover.js';
 import { APP_NAME } from './settings.js';
 import { store } from './store.js';
 
-const WIDE = 700; // pixels; the full chart from here on, and the phone layout below. The same width as in style.css.
+// The phone layout, also for a phone on its side and a computer zoomed in to about 200%. The same words as in style.css.
+const PHONE = matchMedia('(max-width: 699.98px), (max-width: 999.98px) and (max-height: 499.98px)');
 const TALL = 1000; // below this the chart gets taller cells, for upright tablets
 const app = the('app');
 
 // ---------- Layout ----------
-store.wide = innerWidth >= WIDE; // always set before drawing, because every part looks at it
+store.wide = !PHONE.matches; // always set before drawing, because every part looks at it
 const dress = () => { app.className = `${!store.wide ? 'narrow' : innerWidth < TALL ? 'wide tall' : 'wide'}${store.doc.large ? ' large' : ''}`; };
 store.on('style', dress);
 store.on('draw', () => {
@@ -43,11 +44,11 @@ store.on('draw', () => {
 let width = innerWidth;
 addEventListener('resize', () => {
   closePanel();
-  if (innerWidth === width) return;
+  if (innerWidth === width && PHONE.matches !== store.wide) return;
   width = innerWidth;
-  if ((innerWidth >= WIDE) !== store.wide) {
+  if (PHONE.matches === store.wide) {
     const id = document.activeElement?.id;
-    store.wide = innerWidth >= WIDE;
+    store.wide = !PHONE.matches;
     store.draw();
     if (id) $(id)?.focus();
   } else if (store.wide) { dress(); store.fit(); }
@@ -56,6 +57,22 @@ addEventListener('resize', () => {
 // iPhones and iPads zoom in on small text fields; this stops that and still allows pinching.
 if (/iPhone|iPad/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1))
   document.querySelector<HTMLMetaElement>('meta[name=viewport]')!.content += ', maximum-scale=1';
+
+// ---------- Keyboard ----------
+// The bar covers a strip of the window. When a key moves the focus to something under it, the page scrolls it clear.
+const clearOfBar = (n: Element) => {
+  const at = n.getBoundingClientRect(), bar = document.querySelector('.bar')!.getBoundingClientRect(), space = 10;
+  const top = (store.wide ? Math.max(0, bar.bottom) : 0) + space, bottom = (!store.wide && bar.height ? bar.top : innerHeight) - space;
+  if (at.top < top || at.height > bottom - top) scrollBy(0, at.top - top);
+  else if (at.bottom > bottom) scrollBy(0, at.bottom - bottom);
+};
+addEventListener('keydown', () => {
+  const before = document.activeElement;
+  requestAnimationFrame(() => {
+    const now = document.activeElement;
+    if (now && now !== before && the('app').contains(now)) clearOfBar(now);
+  });
+});
 
 // ---------- The browser tab ----------
 const nameTab = () => {

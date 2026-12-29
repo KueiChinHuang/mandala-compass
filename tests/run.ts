@@ -5,7 +5,7 @@ import { spawn } from 'node:child_process';
 import os from 'node:os';
 import path from 'node:path';
 
-const TESTS = ['full', 'safety', 'example', 'clear', 'hints', 'names', 'tab', 'blank', 'pen', 'themes', 'letterings', 'tip', 'sweep', 'words'];
+const TESTS = ['full', 'safety', 'example', 'clear', 'hints', 'names', 'tab', 'blank', 'pen', 'themes', 'letterings', 'tip', 'sweep', 'words', 'access'];
 const BROWSERS = ['chromium', 'firefox', 'webkit'];
 const named = process.argv.slice(2);
 const list = named.length ? [...TESTS, ...BROWSERS].filter(t => named.includes(t)) : TESTS;
