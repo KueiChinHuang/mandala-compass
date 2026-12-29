@@ -3,7 +3,7 @@ import { $, el, grow, the, tint } from '../dom.js';
 import { PLACES } from '../settings.js';
 import { store } from '../store.js';
 import { credit, steps } from './controls.js';
-import { centreField, fieldsOf, freeField, invite, itemField, nameField, promptField, titleField, type Watch } from './fields.js';
+import { centreField, fieldsOf, freeField, invite, itemField, nameField, promptField, rename, titleField, type Watch } from './fields.js';
 import { fit, promptIn, textHeight, textWidth, wordsIn } from './fit.js';
 import { grip } from './moving.js';
 import { Part } from './part.js';
@@ -12,7 +12,7 @@ const HANDLE = 25; // pixels that the dots take in the corner of a cell
 
 export class MandalaChart extends Part {
   protected connected(signal: AbortSignal): void {
-    store.on('words', of => { for (const t of fieldsOf(of)) fit(t); this.placeNote(); }, signal);
+    store.on('words', of => { for (const t of fieldsOf(of)) fit(t); rename(); this.nameAreas(); this.placeNote(); }, signal);
     store.on('style', () => this.fitAll(), signal);
     store.on('fit', () => this.fitAll(), signal);
     store.on('select', () => this.mark(), signal);
@@ -47,13 +47,17 @@ export class MandalaChart extends Part {
     if (store.open === null) name.append(
       el('button', { type: 'button', id: `grow-${i}`, className: 'grip grow', title: 'Zoom in', 'aria-label': `Zoom in on ${store.title(i)}`, on: { click: () => store.go(i) } }, grow()),
       grip(i, null));
-    const block = tint(el('div', { className: `block${free ? ' free' : ''}`, role: 'group', 'aria-label': `Area ${i + 1}`, data: { kind: 'area', at: i } }), i);
+    const block = tint(el('div', { className: `block${free ? ' free' : ''}`, role: 'group', 'aria-label': store.title(i), data: { kind: 'area', at: i } }), i);
     if (free) { block.append(name, el('div', { className: 'cell' }, freeField(i, this.picks(i)))); return block; }
     const cells = Array<HTMLElement>(9);
     cells[4] = name;
     PLACES.forEach((p, k) => { cells[p] = this.cell(i, k, tabbable); });
     block.append(...cells);
     return block;
+  }
+  private nameAreas(): void { // for screen readers, in the person's own words
+    for (const b of this.querySelectorAll('.block[data-kind]')) b.setAttribute('aria-label', store.title(Number((b as HTMLElement).dataset.at)));
+    for (const b of this.querySelectorAll('.grow')) b.setAttribute('aria-label', `Open ${store.title(Number(b.id.slice(5)))} larger`);
   }
   private cell(i: number, k: number, tabbable: boolean): HTMLElement {
     const prompt = promptField(i, k, {
