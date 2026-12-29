@@ -3,6 +3,7 @@ import { el } from '../dom.js';
 import { PLAIN, type Field } from './fields.js';
 
 const SMALLEST = 9, SMALLEST_HINT = 11; // pixels
+const WHOLE = 0.8; // how much smaller a text may get only to keep a long word in one piece
 const NARROW = 110; // pixels; a hint in a cell below this width opens under it instead
 
 const px = (length: string): number => parseFloat(length);
@@ -45,7 +46,7 @@ export function fit(t: Field): void {
   const head = promptIn(cell), words = wordsIn(cell);
   const middle = cell.matches('.name, .centre, .title');
   const over = (): boolean => {
-    if (middle) return textHeight(t) > cell.clientHeight - 4 || wordBreaks(t);
+    if (middle) return textHeight(t) > cell.clientHeight - 4;
     if (head) { head.style.height = '0'; head.style.height = `${Math.min(head.scrollHeight, cell.clientHeight * 0.6)}px`; }
     return words.scrollHeight > words.clientHeight + 1 || (!!head && head.scrollHeight > head.clientHeight + 1);
   };
@@ -53,10 +54,14 @@ export function fit(t: Field): void {
   const hint = middle || words.value ? '' : words.dataset.hint ?? words.placeholder;
   delete words.dataset.hint;
   if (hint) words.placeholder = ''; // it is only seen for a moment, so it never makes the words around it smaller
-  const base = px(getComputedStyle(words).fontSize), least = Math.max(SMALLEST, base * Number(getComputedStyle(cell).getPropertyValue('--shrink')));
+  const base = px(getComputedStyle(words).fontSize), written = middle ? t : words;
   let size = base;
-  let more = over();
-  while (more && size > least) { size = Math.max(least, size - 0.5); cell.style.setProperty('--fs', `${size}px`); more = over(); }
+  const resize = (to: number) => { size = to; cell.style.setProperty('--fs', `${to}px`); };
+  while (over() && size > SMALLEST) resize(Math.max(SMALLEST, size - 0.5));
+  const fits = size, least = Math.max(SMALLEST, size * WHOLE);
+  while (wordBreaks(written) && size > least) resize(Math.max(least, size - 0.5));
+  if (wordBreaks(written)) resize(fits); // a word this long is cut anyway, so it doesn't make the rest small
+  written.classList.toggle('long', over()); // still more than fits: it scrolls, and shows that it does
   if (hint) { // the hint alone gets smaller instead
     words.placeholder = hint;
     words.style.removeProperty('--hint');

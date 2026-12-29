@@ -20,10 +20,12 @@ const app = the('app');
 
 // ---------- Layout ----------
 store.wide = innerWidth >= WIDE; // always set before drawing, because every part looks at it
+const dress = () => { app.className = `${!store.wide ? 'narrow' : innerWidth < TALL ? 'wide tall' : 'wide'}${store.doc.large ? ' large' : ''}`; };
+store.on('style', dress);
 store.on('draw', () => {
   const y = scrollY;
   closePanel();
-  app.className = !store.wide ? 'narrow' : innerWidth < TALL ? 'wide tall' : 'wide';
+  dress();
   paint();
   // The Style button is outside the sheet: in the bar, or above the small chart on a phone
   if (store.wide) document.querySelector('.bar')!.append(the('look')); else app.before(the('look'));
@@ -48,7 +50,7 @@ addEventListener('resize', () => {
     store.wide = innerWidth >= WIDE;
     store.draw();
     if (id) $(id)?.focus();
-  } else if (store.wide) { app.classList.toggle('tall', innerWidth < TALL); store.fit(); }
+  } else if (store.wide) { dress(); store.fit(); }
 });
 
 // iPhones and iPads zoom in on small text fields; this stops that and still allows pinching.

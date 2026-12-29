@@ -6,6 +6,7 @@ What you would notice when using Mandala Compass, newest first.
 
 These changes are already on the live page.
 
+- The words on the sheet are larger, in boxes of the same size. **Larger** in the Style menu makes them larger still, in taller boxes, and a saved page remembers it. A long text gets smaller only in its own box, until all of it fits.
 - Each area shows how it can look: "8 small boxes" or "1 open box", in place of the "Free space" switch. What you wrote in the other one is kept.
 - "Zoom in" opens one area large. It was called "Open larger".
 - To move an area or a prompt without dragging, select its dots and choose what it trades places with.

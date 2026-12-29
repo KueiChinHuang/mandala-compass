@@ -51,7 +51,7 @@ await Promise.all(
             r.left >= 0 &&
             r.right <= innerWidth &&
             m.scrollWidth <= m.clientWidth &&
-            on === 'theme-earthy,lettering-' + i &&
+            on === 'theme-earthy,lettering-' + i + ',words-regular' &&
             [...m.querySelectorAll('button')].every(b => b.scrollWidth <= b.clientWidth)
           );
         }, id),

@@ -13,6 +13,7 @@ export interface Area {
 export interface Sheet {
   theme: string;
   lettering: string;
+  large: boolean; // larger words, in taller boxes on the page
   title: string;
   centre: string;
   prompts: string[]; // 8, the same in every area
@@ -26,6 +27,7 @@ export const LONGEST = 20000; // characters in one space; the page stops there t
 export const blank = (): Sheet => ({
   theme: DEFAULT_THEME,
   lettering: DEFAULT_LETTERING,
+  large: false,
   title: '',
   centre: START_CENTRE,
   prompts: [...START_PROMPTS],
@@ -38,13 +40,13 @@ export type Clearing = 'actions' | 'prompts' | 'everything';
 export const CLEAR: Record<Clearing, (doc: Sheet) => Sheet> = {
   actions: doc => ({ ...doc, areas: actionsCleared(doc.areas) }),
   prompts: doc => ({ ...doc, prompts: Array(8).fill('') }),
-  everything: doc => ({ ...blank(), theme: doc.theme, lettering: doc.lettering, centre: '', prompts: Array(8).fill('') }),
+  everything: doc => ({ ...blank(), theme: doc.theme, lettering: doc.lettering, large: doc.large, centre: '', prompts: Array(8).fill('') }),
 };
 // Whether there is anything of the person's own in it. The starting prompts and the style are not.
 export const hasWords = (doc: Sheet): boolean => !!(doc.title.trim() || (doc.centre !== START_CENTRE && doc.centre.trim())
   || doc.prompts.some((t, i) => t.trim() && t !== START_PROMPTS[i])
   || doc.areas.some(a => a.name.trim() || a.freeText.trim() || a.items.some(t => t.trim())));
-export const write = (doc: Sheet): string => JSON.stringify({ app: APP, version: VERSION, theme: doc.theme, lettering: doc.lettering, title: doc.title, centre: doc.centre, prompts: doc.prompts, areas: doc.areas }, null, 2);
+export const write = (doc: Sheet): string => JSON.stringify({ app: APP, version: VERSION, theme: doc.theme, lettering: doc.lettering, ...(doc.large && { large: true }), title: doc.title, centre: doc.centre, prompts: doc.prompts, areas: doc.areas }, null, 2);
 
 // The name of a downloaded file: the title and the person's own date and time, like "My Mandala 2026-12-28 17.49.pdf".
 // Any title works. What some computers refuse in a name becomes a space, and a very long title is cut between letters.
@@ -109,5 +111,5 @@ export function read(text: string): Sheet {
   const good = Number.isInteger(d.version) && d.version >= 1 && str(d.theme) && str(d.lettering) && str(d.title) && eight(d.prompts) && str(d.centre) && Array.isArray(d.areas) && d.areas.length === 8 && d.areas.every((a: Partial<Area> | null) =>
     a && str(a.name) && typeof a.free === 'boolean' && str(a.freeText) && eight(a.items));
   if (!good) throw new Error('Part of this file seems to be missing, so it won’t open here. If you have an earlier copy, please try that one.');
-  return { theme: themeOf(d.theme).id, lettering: letteringOf(d.lettering).id, title: d.title, centre: d.centre, prompts: [...d.prompts], areas: d.areas.map((a: Area) => ({ name: a.name, free: a.free, freeText: a.freeText, items: [...a.items] })) };
+  return { theme: themeOf(d.theme).id, lettering: letteringOf(d.lettering).id, large: d.large === true, title: d.title, centre: d.centre, prompts: [...d.prompts], areas: d.areas.map((a: Area) => ({ name: a.name, free: a.free, freeText: a.freeText, items: [...a.items] })) };
 }
