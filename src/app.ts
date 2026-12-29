@@ -42,7 +42,7 @@ store.on('draw', () => {
 });
 
 let width = innerWidth;
-addEventListener('resize', () => {
+const adapt = () => {
   closePanel();
   if (innerWidth === width && PHONE.matches !== store.wide) return;
   width = innerWidth;
@@ -52,7 +52,9 @@ addEventListener('resize', () => {
     store.draw();
     if (id) $(id)?.focus();
   } else if (store.wide) { dress(); store.fit(); }
-});
+};
+addEventListener('resize', adapt);
+PHONE.addEventListener('change', adapt); // Firefox and Safari know this only after the resize
 
 // iPhones and iPads zoom in on small text fields; this stops that and still allows pinching.
 if (/iPhone|iPad/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1))
