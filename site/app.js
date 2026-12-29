@@ -648,12 +648,6 @@ $('example').onclick = async () => {
   } catch (e) { console.error(e); toast('The example didn’t open this time. Your page is just as it was.'); }
 };
 
-$('why').onclick = () => {
-  $('about').hidden = false; // it is hidden on a phone while one area is open
-  $('why-title').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-  $('why-title').focus({ preventScroll: true });
-};
-
 $('import-json').onclick = $('more-import').onclick = () => $('file').click();
 $('file').onchange = async e => {
   const f = e.target.files[0];
