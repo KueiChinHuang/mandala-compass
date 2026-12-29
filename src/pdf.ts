@@ -20,7 +20,7 @@ interface Form {
   atTop?: boolean; // the words start at the top of each cell
   size: Record<'credit' | 'title' | 'centre' | 'name' | 'prompt' | 'item' | 'open', number>;
 }
-const SHEET: Form = { margin: 20, top: 46, titleAt: 13.9, bottom: 38, thin: 2.3, wide: 11.5, pad: 5.5, head: 0.55, size: { credit: 5, title: 15, centre: 11, name: 8.8, prompt: 5, item: 7.2, open: 7.2 } };
+const SHEET: Form = { margin: 20, top: 46, titleAt: 13.9, bottom: 38, thin: 2.3, wide: 11.5, pad: 5.5, head: 0.55, size: { credit: 5, title: 15, centre: 11.5, name: 9.6, prompt: 6.2, item: 8.4, open: 8.4 } };
 // Room for a pen: the words are smaller next to the cells and sit at the top, so the rest stays open.
 // The page has the shape of A4 and A3, and it is all shapes and letters, so it can be printed or zoomed to any size.
 const PEN: Form = { margin: 20, top: 38, titleAt: 10, bottom: 42, thin: 2.6, wide: 12, pad: 5.5, head: 0.4, atTop: true, size: { credit: 5.5, title: 13, centre: 11, name: 9.4, prompt: 5.4, item: 7.7, open: 7.7 } };
@@ -333,9 +333,13 @@ function paint({ str, w }: Run, s: number, colour: string, bold: boolean): Paint
 abstract class Page<Op> {
   readonly ops: Op[] = [];
   height = 0; // how much of its cell the last text took
+  protected async gap(_x: number, _y: number, _s: number, _colour: string): Promise<void> {} // the space where a line ends
+  begin(_what: string | null): void {} // what comes next, for screen readers; null: only there to look at
+  end(): void {}
+  section(): void {}
   protected readonly E: Engine;
   protected readonly H: number;
-  private readonly lettering: Lettering;
+  protected readonly lettering: Lettering;
   private readonly form: Form;
   constructor(E: Engine, height: number, lettering: Lettering, form = SHEET) { this.E = E; this.H = height; this.lettering = lettering; this.form = form; }
   protected abstract cell(x: number, y: number, w: number, h: number, fill: string, stroke: string | undefined, line: number): void;
@@ -356,7 +360,13 @@ abstract class Page<Op> {
     this.height = top - y;
     return !!r.tiny;
   }
+  // How large a text would be in a space, and how much of the space it would take, without drawing it
+  async measure(raw: string, w: number, h: number, base: number): Promise<{ size: number; height: number }> {
+    const { pad } = this.form, r = fit(await prepare(this.E, raw, false, this.lettering), w - pad * 2, h - pad * 1.7, base);
+    return { size: r.size, height: pad * 0.8 + r.lines.length * r.size * LINE };
+  }
   private async line({ p, from, to }: Line, x: number, y: number, width: number, s: number, colour: string, bold: boolean, centred: boolean): Promise<void> {
+    const space = to < p.parts.length && p.parts[to - 1]?.s === ' ';
     while (to > from && p.parts[to - 1]!.s === ' ') to--;
     if (to <= from) return;
     const parts = p.parts.slice(from, to), a = parts[0]!.at, end = parts.at(-1)!, z = end.at + end.s.length;
@@ -388,12 +398,28 @@ abstract class Page<Op> {
       else this.picture(r, cx, y, s, colour, bold);
       cx += r.w * s;
     }
+    if (space) await this.gap(cx, y, s, colour);
   }
 }
 
 class PdfPage extends Page<string> {
   readonly used = new Map<string, { f: Font; id: string; glyphs: Map<number, string> }>();
   readonly pictures: { id: string; cw: number; ch: number; col: Bytes; alpha: Bytes }[] = [];
+  // The parts in reading order, for screen readers: a section for the middle and for each area, with what is marked in it
+  readonly sections: { what: string; id: number }[][] = [[]];
+  private marks = 0;
+  override section(): void { this.sections.push([]); }
+  override begin(what: string | null): void {
+    if (!what) { this.ops.push('/Artifact BMC'); return; }
+    this.sections.at(-1)!.push({ what, id: this.marks });
+    this.ops.push(`/${what} << /MCID ${this.marks++} >> BDC`);
+  }
+  override end(): void { this.ops.push('EMC'); }
+  // Nobody sees it, but without it a screen reader joins the last word of a line to the first of the next
+  protected override async gap(x: number, y: number, s: number, colour: string): Promise<void> {
+    const f = await font(this.E, this.lettering.regular), glyphs = shape(this.E, f, ' ', false);
+    this.glyphRun({ font: f.name, level: 0, items: [], str: ' ', w: 0, f, glyphs }, x, y, s, colour, 0);
+  }
   protected cell(x: number, y: number, w: number, h: number, fill: string, stroke: string | undefined, line: number): void {
     this.ops.push(`${rgb(fill)} rg`);
     if (stroke) this.ops.push(`${rgb(stroke)} RG ${num(line)} w ${pdfPath(box(x, this.H - y - h, w, h, 4))} B`);
@@ -497,38 +523,55 @@ async function layOut<Op>(page: Page<Op>, doc: Sheet, W: number, H: number, form
   const spot = (px: number, py: number, i: number): [number, number] => [px + (i % 3) * (cw + thin), py + Math.floor(i / 3) * (ch + thin)];
   const corner = (i: number): [number, number] => [margin + (i % 3) * (bw + wide), top + Math.floor(i / 3) * (bh + wide)];
 
-  if (await page.text(titleOf(doc), margin, form.titleAt, W - margin * 2, 26.2, centre.text, size.title, true, true)) small.push('the title');
+  const tile = (...a: Parameters<Page<Op>['tile']>) => { page.begin(null); page.tile(...a); page.end(); };
+  const write = async (what: string | null, ...a: Parameters<Page<Op>['text']>) => {
+    if (!a[0].trim()) return page.text(...a);
+    page.begin(what);
+    const tiny = await page.text(...a);
+    page.end();
+    return tiny;
+  };
+
+  if (await write('H1', titleOf(doc), margin, form.titleAt, W - margin * 2, 26.2, centre.text, size.title, true, true)) small.push('the title');
   const [mx, my] = corner(4);
   const [ox, oy] = spot(mx, my, 4);
-  page.tile(ox, oy, cw, ch, centre.light, centre.strong, 1.2);
-  if (await page.text(doc.centre, ox, oy, cw, ch, centre.text, size.centre, true, true)) small.push('the centre');
+  tile(ox, oy, cw, ch, centre.light, centre.strong, 1.2);
+  if (await write('P', doc.centre, ox, oy, cw, ch, centre.text, size.centre, true, true)) small.push('the centre');
 
   for (const [i, area] of doc.areas.entries()) {
     const c = areas[i]!, label = area.name.trim() || `area ${i + 1}`;
     const [bx, by] = corner(PLACES[i]!), [cx, cy] = spot(mx, my, PLACES[i]!), [nx, ny] = spot(bx, by, 4);
-    page.tile(cx, cy, cw, ch, c.strong, c.edge);
-    if (await page.text(area.name, cx, cy, cw, ch, c.name, size.name, true, true)) small.push(`the name of area ${i + 1}`);
+    page.section();
+    tile(cx, cy, cw, ch, c.strong, c.edge);
+    if (await write(null, area.name, cx, cy, cw, ch, c.name, size.name, true, true)) small.push(`the name of area ${i + 1}`); // read once, in its own area
     if (area.free) {
       const nh = ch * 0.5;
-      page.tile(bx, by, bw, nh, c.strong, c.edge);
-      await page.text(area.name, bx, by, bw, nh, c.name, size.name, true, true);
-      page.tile(bx, by + nh + thin, bw, bh - nh - thin, c.light, c.edge);
-      if (await page.text(area.freeText, bx, by + nh + thin, bw, bh - nh - thin, c.action, size.open)) small.push(`the open box in ${label}`);
+      tile(bx, by, bw, nh, c.strong, c.edge);
+      await write('H2', area.name, bx, by, bw, nh, c.name, size.name, true, true);
+      tile(bx, by + nh + thin, bw, bh - nh - thin, c.light, c.edge);
+      if (await write('P', area.freeText, bx, by + nh + thin, bw, bh - nh - thin, c.action, size.open)) small.push(`the open box in ${label}`);
     } else {
-      page.tile(nx, ny, cw, ch, c.strong, c.edge);
-      await page.text(area.name, nx, ny, cw, ch, c.name, size.name, true, true);
+      tile(nx, ny, cw, ch, c.strong, c.edge);
+      await write('H2', area.name, nx, ny, cw, ch, c.name, size.name, true, true);
       for (const [k, item] of area.items.entries()) {
         const [x, y] = spot(bx, by, PLACES[k]!);
-        page.tile(x, y, cw, ch, c.light, c.edge);
-        const head = doc.prompts[k]!.trim();
-        const a = await page.text(head, x, y, cw, item.trim() ? ch * form.head : ch, c.prompt, size.prompt, false), used = Math.max(0, page.height - pad * 0.27);
-        const b = await page.text(item, x, y + used, cw, ch - used, c.action, head ? size.item : size.open);
+        tile(x, y, cw, ch, c.light, c.edge);
+        const head = doc.prompts[k]!.trim(), most = item.trim() ? ch * form.head : ch;
+        const under = (height: number) => Math.max(0, height - pad * 0.27);
+        // A prompt gets smaller before what is written under it does, so it never looks more important
+        let prompt = size.prompt;
+        if (head && item.trim()) for (; prompt > READABLE; prompt = Math.max(READABLE, prompt - 0.25)) {
+          const top = await page.measure(head, cw, most, prompt);
+          if ((await page.measure(item, cw, ch - under(top.height), size.item)).size * 0.85 >= Math.min(top.size, prompt)) break;
+        }
+        const a = await write('P', head, x, y, cw, most, c.prompt, prompt, false), used = under(page.height);
+        const b = await write('P', item, x, y + used, cw, ch - used, c.action, head ? size.item : size.open);
         if (a || b) small.push(`“${head || `place ${k + 1}`}” in ${label}`);
       }
     }
   }
 
-  await page.text(CREDIT, margin, H - bottom + 7.4, W - margin * 2, 16, '#857264', size.credit, false, true); // clear of the chart, and of the edge printers can't reach
+  await write(null, CREDIT, margin, H - bottom + 7.4, W - margin * 2, 16, '#857264', size.credit, false, true); // clear of the chart, and of the edge printers can't reach
   return small;
 }
 
@@ -556,9 +599,20 @@ export async function makePDF(doc: Sheet, paper: Paper | 'pen'): Promise<Result>
     picRefs.push(`/${p.id} ${await w.stream(p.col, `${size} /ColorSpace /DeviceRGB /SMask ${mask} 0 R`)} 0 R`);
   }
   const content = await w.stream(latin(page.ops.join('\n'))), pages = w.reserve();
-  const leaf = w.add(`<< /Type /Page /Parent ${pages} 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << ${fontRefs.join(' ')} >> /XObject << ${picRefs.join(' ')} >> >> /Contents ${content} 0 R >>`);
+  // What each part of the page is, for screen readers
+  const tree = w.reserve(), whole = w.reserve(), leaf = w.reserve(), owners: number[] = [];
+  const kids = page.sections.map((parts, i) => {
+    const own = i ? w.reserve() : whole;
+    const refs = parts.map(({ what, id }) => owners[id] = w.add(`<< /Type /StructElem /S /${what} /P ${own} 0 R /Pg ${leaf} 0 R /K ${id} >>`)).map(n => `${n} 0 R`);
+    if (i && refs.length) w.set(own, `<< /Type /StructElem /S /Sect /P ${whole} 0 R /K [${refs.join(' ')}] >>`);
+    else if (i) w.set(own, 'null');
+    return i ? (refs.length ? [`${own} 0 R`] : []) : refs;
+  }).flat();
+  w.set(whole, `<< /Type /StructElem /S /Document /P ${tree} 0 R /K [${kids.join(' ')}] >>`);
+  w.set(tree, `<< /Type /StructTreeRoot /K [${whole} 0 R] /ParentTree << /Nums [0 [${owners.map(n => `${n} 0 R`).join(' ')}]] >> /ParentTreeNextKey 1 >>`);
+  w.set(leaf, `<< /Type /Page /Parent ${pages} 0 R /StructParents 0 /Tabs /S /MediaBox [0 0 ${W} ${H}] /Resources << /Font << ${fontRefs.join(' ')} >> /XObject << ${picRefs.join(' ')} >> >> /Contents ${content} 0 R >>`);
   w.set(pages, `<< /Type /Pages /Kids [${leaf} 0 R] /Count 1 >>`);
-  const root = w.add(`<< /Type /Catalog /Pages ${pages} 0 R /ViewerPreferences << /DisplayDocTitle true >> >>`);
+  const root = w.add(`<< /Type /Catalog /Pages ${pages} 0 R /Lang (en) /MarkInfo << /Marked true >> /StructTreeRoot ${tree} 0 R /ViewerPreferences << /DisplayDocTitle true >> >>`);
   const info = w.add(`<< /Title <FEFF${utf16(titleOf(doc))}> >>`);
   return { blob: w.finish(root, info), small };
 }

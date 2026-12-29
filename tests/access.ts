@@ -1,6 +1,8 @@
-// Easy to use for everyone: zooming in, the keyboard, names for screen readers, and contrast.
+// Easy to use for everyone: zooming in, the keyboard, names for screen readers, contrast, and tags in the PDF.
+import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
 import { pathToFileURL } from 'node:url';
-import { BASE, chromium, finish, ok, SITE } from './setup.ts';
+import { BASE, chromium, finish, ok, OUT, SITE } from './setup.ts';
 
 const b = await chromium.launch();
 const errs: string[] = [];
@@ -69,6 +71,17 @@ const jobs = [
     await p.fill('#prompt-0-1', 'Read');
     ok('names follow', (await name('.block[data-at="0"]')) === 'Slow days' && (await name('#item-0-1')) === 'Read, Slow days' && (await name('#item-1-1')).startsWith('Read, '));
     ok('the twin sounds different', (await name('#name-0')) !== (await name('#name-0-twin')));
+    // ---------- PDF ----------
+    for (const kind of ['pdf', 'pen']) {
+      await p.click('#export');
+      const [d] = await Promise.all([p.waitForEvent('download', { timeout: 30000 }), p.click(`#export-${kind}`)]);
+      const f = `${OUT}access-${kind}.pdf`;
+      await d.saveAs(f);
+      const tree = execFileSync('pdfinfo', ['-struct-text', f]).toString();
+      ok(`${kind} tagged, in English`, /Tagged:\s+yes/.test(execFileSync('pdfinfo', [f]).toString()) && fs.readFileSync(f, 'latin1').includes('/Lang (en)'));
+      ok(`${kind} title, areas and words in order`, (tree.match(/^\s*H1/gm) ?? []).length === 1 && (tree.match(/^\s*H2/gm) ?? []).length === 8 && (tree.match(/^\s*Sect/gm) ?? []).length === 8 && /H1[^]*An example[^]*Live with ease[^]*Slow days[^]*People I love/.test(tree));
+      ok(`${kind} each area name once`, tree.split('Slow days').length === 2);
+    }
     await p.close();
   })(),
   (async () => {
