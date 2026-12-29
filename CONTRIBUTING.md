@@ -37,6 +37,23 @@ test: let the file name test run against the live page
 
 Not `update files`, `fixes`, or `feat: new names, clearer hints and README`.
 
+## Web best practices
+
+Before you change how the page is built, looks or behaves, check [Modern Web Guidance](https://github.com/GoogleChrome/modern-web-guidance). It is a set of short guides to building for today's browsers, looked after by the teams behind Chrome, Edge, Firefox and MDN. These folders fit this app best:
+
+| Guides | For |
+| --- | --- |
+| [accessibility](https://github.com/GoogleChrome/modern-web-guidance/tree/main/skills/modern-web-guidance/guides/accessibility) | keyboards, screen readers and larger text |
+| [html](https://github.com/GoogleChrome/modern-web-guidance/tree/main/skills/modern-web-guidance/guides/html) | web components and clear HTML |
+| [ui-behaviors](https://github.com/GoogleChrome/modern-web-guidance/tree/main/skills/modern-web-guidance/guides/ui-behaviors) | drag and drop, menus and movement |
+| [visual-design](https://github.com/GoogleChrome/modern-web-guidance/tree/main/skills/modern-web-guidance/guides/visual-design) | type, colour and dark mode |
+
+It is something to read, not something the app installs. Where a guide and this project differ, the project's own rules win:
+
+- Nothing people write is stored or sent anywhere. It leaves the page only in a file they download.
+- The page loads only its own files, from its own address.
+- The page gets no new dependencies. Tools for building and testing are fine.
+
 ## Pull requests
 
 - One pull request has one purpose, and a title written like a commit message.

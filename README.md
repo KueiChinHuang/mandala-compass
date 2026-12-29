@@ -50,7 +50,7 @@ To run only some of them, add their names: `npm test -- full pen`. The main step
 - `tools/`: how the page is built, and how the font files and icons were made.
 - `docs/`: tutorials that explain the code. [Reading the Python font tools](docs/python-font-tools.md) and [From a push to the live page: GitHub Actions](docs/github-actions.md) both start from zero.
 - [CHANGELOG.md](CHANGELOG.md): what's new, in plain words.
-- [CONTRIBUTING.md](CONTRIBUTING.md): how commits, pull requests and versions work here.
+- [CONTRIBUTING.md](CONTRIBUTING.md): how commits, pull requests and versions work here, and where to look up web best practices.
 
 Each pull request runs the tests by itself. Every change to `src/` or `site/` on the `main` branch is published to the page above.
 
