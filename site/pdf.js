@@ -9,10 +9,10 @@ const PAPER = { letter: [792, 612], a4: [841.89, 595.28], a3: [1190.55, 841.89] 
 // The two proportions of the chart, in points. bottom holds the credit line. Gaps are thin between cells and wide between areas.
 //   head  how much of a cell its small title may take when something is written under it
 //   size  the text sizes; item is for a cell with a small title, open for a cell or free space without one
-const SHEET = { margin: 20, top: 46, titleAt: 13.9, bottom: 38, thin: 2.3, wide: 11.5, pad: 5.5, head: 0.55, size: { credit: 5, title: 15, centre: 10.5, name: 8, prompt: 5.6, item: 7.3, open: 7.5 } };
+const SHEET = { margin: 20, top: 46, titleAt: 13.9, bottom: 38, thin: 2.3, wide: 11.5, pad: 5.5, head: 0.55, size: { credit: 5, title: 15, centre: 11, name: 8.8, prompt: 5, item: 7.2, open: 7.2 } };
 // Room for a pen: the words are smaller next to the cells and sit at the top, so the rest stays open.
 // The page has the shape of A4 and A3, and it is all shapes and letters, so it can be printed or zoomed to any size.
-const PEN = { margin: 20, top: 38, titleAt: 10, bottom: 42, thin: 2.6, wide: 12, pad: 5.5, head: 0.4, atTop: true, size: { credit: 5.5, title: 13, centre: 10, name: 8.5, prompt: 6.2, item: 7.8, open: 7.8 } };
+const PEN = { margin: 20, top: 38, titleAt: 10, bottom: 42, thin: 2.6, wide: 12, pad: 5.5, head: 0.4, atTop: true, size: { credit: 5.5, title: 13, centre: 11, name: 9.4, prompt: 5.4, item: 7.7, open: 7.7 } };
 const HEFT = 0.022; // what people write is a little bolder than the small titles, as on the page
 const LINE = 1.28;
 const PICTURE_WIDTH = 3456; // pixels
@@ -471,7 +471,7 @@ async function layOut(page, doc, W, H, form = SHEET) { // returns the places who
         const [x, y] = spot(bx, by, PLACES[k]);
         cell(x, y, cw, ch, c.light, c.edge);
         const head = doc.prompts[k].trim();
-        const a = await page.text(head, x, y, cw, item.trim() ? ch * form.head : ch, c.prompt, size.prompt, false), used = Math.max(0, page.height - pad * 0.5);
+        const a = await page.text(head, x, y, cw, item.trim() ? ch * form.head : ch, c.prompt, size.prompt, false), used = Math.max(0, page.height - pad * 0.27);
         const b = await page.text(item, x, y + used, cw, ch - used, c.action, head ? size.item : size.open, false, false, HEFT);
         if (a || b) small.push(`“${head || `place ${k + 1}`}” in ${label}`);
       }

@@ -97,10 +97,10 @@ main { scroll-margin-top: 66px; max-width: 1500px; margin: auto; padding: 0 20px
 .cell.name textarea, .cell.centre textarea, .cell.title textarea { text-align: center; padding-bottom: 0; }
 .ruler { position: absolute; left: -9999px; top: 0; visibility: hidden; white-space: pre-wrap; overflow-wrap: break-word; }
 .cell textarea { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; border: 0; border-radius: inherit; resize: none; background: none; color: inherit; font: inherit;
-  line-height: 1.28; padding: .7cqw .75cqw; overflow: auto; overflow-wrap: break-word; scrollbar-width: none; font-size: var(--fs); }
-.cell { --base: clamp(12px, 1.02cqw, 15px); --fs: var(--base); }
-.cell.name { --base: clamp(13px, 1.1cqw, 16.5px); }
-.cell.centre { --base: clamp(17px, 1.45cqw, 22px); }
+  line-height: 1.28; padding: .7cqw var(--pad); overflow: auto; overflow-wrap: break-word; scrollbar-width: none; font-size: var(--fs); }
+.cell { --base: clamp(12px, 1.02cqw, 15px); --fs: var(--base); --shrink: .72; --pad: .75cqw; } /* --shrink: how far fit() in app.js may go */
+.cell.name { --base: clamp(15.3px, 1.29cqw, 18.6px); --shrink: .82; } /* even when it shrinks, a name is never smaller than what people write */
+.cell.centre { --base: clamp(18.5px, 1.55cqw, 23px); }
 .cell.title { --base: clamp(20px, 1.9cqw, 28px); }
 .cell textarea { scroll-margin: 76px 0 20px; }
 .cell textarea:focus { outline: 2.5px solid currentColor; outline-offset: -2.5px; }
@@ -115,22 +115,25 @@ textarea::placeholder { color: currentColor; opacity: .62; font-weight: 400; fon
 .lifted { opacity: .45; }
 .chip { position: fixed; z-index: 20; pointer-events: none; max-width: 220px; padding: 8px 12px; border-radius: 10px; background: var(--strong); color: var(--text); font-weight: 600; box-shadow: 0 6px 18px rgb(60 40 20 / .3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transform: translate(-50%, -120%); }
 
-/* a shared title with room to write under it */
+/* a shared title with room to write under it. The space round the words is --pad on every side, and between the two as well;
+   .29em is the empty part of a line above its capitals. A prompt keeps equal space above and below, for when it is lit,
+   so the field under it moves up over that lower space. */
 .wide .cell.item { display: flex; flex-direction: column; }
-.wide .cell.item textarea { position: static; flex: 1; min-height: 0; padding-block: .45cqw; }
-.wide .cell.item .prompt { flex: none; height: 2em; padding: .5cqw .75cqw; color: var(--prompt); font-size: max(8.5px, min(var(--base) * var(--label), var(--fs) * .88)); overflow: hidden; }
+.wide .cell.item textarea { position: static; flex: 1; min-height: 0; padding-block: calc(var(--pad) - .29em); }
+.wide .cell.item textarea:not(.prompt) { margin-top: calc(.29 * var(--small) - var(--pad)); }
+.wide .cell.item .prompt { flex: none; height: 2em; color: var(--prompt); font-size: var(--small); overflow: hidden; }
 /* What people write stands out: darker, a little larger and a little bolder. No font here has a weight in between, so a thin line round each letter adds it. */
-.cell.item { --base: clamp(12.5px, 1.1cqw, 16px); --label: .82; }
+.cell.item { --base: clamp(12.5px, 1.05cqw, 15.2px); --label: .72; --small: max(8.5px, min(var(--base) * var(--label), var(--fs) * .88)); }
 .wide .cell.item textarea:not(.prompt), .free .cell:not(.name) textarea { color: var(--action); -webkit-text-stroke: .022em; }
 .cell textarea::placeholder { -webkit-text-stroke: 0; }
 .wide .cell.item .prompt::placeholder { opacity: 0; }
 .wide .sel .cell.item .prompt::placeholder, .wide .cell.item:hover .prompt::placeholder { opacity: .7; }
 .narrow .cell.item, .narrow .free .cell:not(.name) { color: var(--action); }
-.narrow .cell.item b { display: block; font-weight: 400; font-size: .88em; color: var(--prompt); }
+.narrow .cell.item b { display: block; margin-bottom: .35cqw; font-weight: 400; font-size: .8em; color: var(--prompt); }
 .edit p { margin: 0; }
 .card.plain { background: #fff; color: #5A4030; }
 .card.plain textarea { background: #F6F1EA; }
-.card label { padding: 8px 12px 0; font-size: 14px; color: var(--prompt); }
+.card label { padding: 8px 12px 0; font-size: 13px; color: var(--prompt); }
 .card.solo:not(.name) textarea { color: var(--action); -webkit-text-stroke: .022em; }
 .card.solo textarea::placeholder { -webkit-text-stroke: 0; }
 
@@ -172,22 +175,19 @@ textarea::placeholder { color: currentColor; opacity: .62; font-weight: 400; fon
 .wide .steps { padding: 0 0 10px; }
 .chart.one { display: block; aspect-ratio: auto; height: clamp(430px, calc(100vh - 250px), 780px); }
 .one .block { height: 100%; gap: 7px; }
-.one .cell { --base: 17px; border-radius: 12px; }
+.one .cell { --base: 17px; --pad: 16px; border-radius: 12px; }
 .one .cell.item { --base: 18px; }
-.one .cell.name { --base: 21px; }
-.wide .one .cell.item textarea { padding: 10px 16px; }
-.wide .one .cell.item .prompt { padding: 11px 16px; }
-.one .cell textarea { padding: 14px 16px; }
+.one .cell.name { --base: 22px; }
+.one .cell textarea { padding-block: 14px; }
 
 /* upright tablets: the same chart, with taller cells */
 .tall .sheet { padding: 10px; }
 .tall .chart:not(.one) { aspect-ratio: 752 / 890; gap: 9px; }
 .tall .chart:not(.one) .block { gap: 3px; }
-.tall .chart:not(.one) .cell { --base: clamp(11px, 1.45cqw, 13.5px); border-radius: 6px; }
-.tall .chart:not(.one) .cell.item { --base: clamp(11.5px, 1.5cqw, 14px); --label: .86; }
-.tall .chart:not(.one) .cell.name { --base: clamp(11.5px, 1.55cqw, 14.5px); }
-.tall .chart:not(.one) .cell.centre { --base: clamp(13px, 1.8cqw, 17px); }
-.tall .chart:not(.one) textarea { padding-inline: 5px; }
+.tall .chart:not(.one) .cell { --base: clamp(11px, 1.45cqw, 13.5px); --pad: 5.8px; border-radius: 6px; }
+.tall .chart:not(.one) .cell.item { --base: clamp(11.5px, 1.45cqw, 13.5px); --label: .76; }
+.tall .chart:not(.one) .cell.name { --base: clamp(12.8px, 1.63cqw, 15.1px); --shrink: .9; }
+.tall .chart:not(.one) .cell.centre { --base: clamp(15.5px, 1.95cqw, 18.5px); }
 
 .narrow .steps h2 { order: 1; flex-basis: 100%; }
 

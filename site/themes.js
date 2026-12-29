@@ -31,7 +31,7 @@ function towards(from, to, cell, allowed, most) {
 const withTones = c => ({
   ...c,
   action: towards(c.text, '#000000', c.light, x => x <= 12, 0.7),
-  prompt: towards(c.text, c.light, c.light, x => x >= 5, 0.4),
+  prompt: towards(c.text, c.light, c.light, x => x >= 4.6, 0.6),
 });
 
 export const THEMES = [

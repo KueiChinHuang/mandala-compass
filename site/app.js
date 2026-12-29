@@ -288,7 +288,7 @@ function placeTip() {
   const line = textHeight(head);
   ruler.style.width = 'max-content';
   const beside = line < parseFloat(getComputedStyle(head).lineHeight) * 1.5 && side + ruler.offsetWidth + 10 + w + side <= cell.clientWidth;
-  const top = beside ? (head.offsetHeight - h) / 2 : head.offsetHeight + (text.value ? parseFloat(getComputedStyle(text).paddingTop) + textHeight(text) : 0) + 4;
+  const top = beside ? (head.offsetHeight - h) / 2 : (text.value ? text.offsetTop + parseFloat(getComputedStyle(text).paddingTop) + textHeight(text) : head.offsetHeight) + 4;
   const room = beside || (side + w + 3 <= cell.clientWidth && top + h + 3 <= cell.clientHeight && (top + h <= cell.clientHeight - grip || side + w <= cell.clientWidth - grip));
   // Right-to-left titles start at the other side
   const flip = getComputedStyle(head).direction === 'rtl';
@@ -314,13 +314,22 @@ function textHeight(t) {
   return ruler.offsetHeight;
 }
 
+// Whether a word of a name is too long for its line, so that it would be cut in two
+const pen = document.createElement('canvas').getContext('2d');
+function wordBreaks(t) {
+  const c = getComputedStyle(t);
+  pen.font = `${c.fontWeight} ${c.fontSize} ${c.fontFamily}`;
+  const room = t.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight);
+  return t.value.split(/\s+/).some(word => pen.measureText(word).width > room);
+}
+
 // Shrink long text a little to fit its cell on the full chart
 function fit(t) {
   if (!wide || !t.closest('.cell')) return;
   const cell = t.parentElement, head = cell.querySelector('.prompt'), t2 = cell.querySelector('textarea:not(.prompt)');
   const middle = cell.matches('.name, .centre, .title');
   const over = () => {
-    if (middle) return textHeight(t) > cell.clientHeight - 4;
+    if (middle) return textHeight(t) > cell.clientHeight - 4 || wordBreaks(t);
     if (head) { head.style.height = '0'; head.style.height = `${Math.min(head.scrollHeight, cell.clientHeight * 0.6)}px`; }
     return t2.scrollHeight > t2.clientHeight + 1 || (!!head && head.scrollHeight > head.clientHeight + 1);
   };
@@ -330,7 +339,7 @@ function fit(t) {
   if (hint) t2.placeholder = ''; // it is only seen for a moment, so it never makes the words around it smaller
   const base = parseFloat(getComputedStyle(t2).fontSize);
   let s = base;
-  const least = Math.max(9, base * 0.72);
+  const least = Math.max(9, base * getComputedStyle(cell).getPropertyValue('--shrink'));
   let more = over();
   while (more && s > least) { s = Math.max(least, s - 0.5); cell.style.setProperty('--fs', `${s}px`); more = over(); }
   if (hint) { // the hint alone gets smaller instead
