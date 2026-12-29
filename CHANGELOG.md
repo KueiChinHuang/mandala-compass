@@ -6,6 +6,12 @@ What you would notice when using Mandala Compass, newest first.
 
 These changes are already on the live page.
 
+- The words on the sheet are larger, in taller boxes with more room to write. A long text gets smaller only in its own box, until all of it fits.
+- When you zoom in on a computer, the page changes to its larger, simpler layout sooner. A phone on its side gets it too.
+- With the keyboard, you can always see where you are, in dark mode too, and you can skip the chart.
+- Screen readers call each area and box by your own names.
+- Hints such as "Name this area" are darker.
+- The words in the whole sheet (PDF), the image and the drawing are larger, and screen readers can tell which area the words in a PDF belong to.
 - Each area shows how it can look: "8 small boxes" or "1 open box", in place of the "Free space" switch. What you wrote in the other one is kept.
 - "Zoom in" opens one area large. It was called "Open larger".
 - To move an area or a prompt without dragging, select its dots and choose what it trades places with.

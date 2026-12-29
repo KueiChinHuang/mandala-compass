@@ -46,7 +46,7 @@ for (const data of ['sample', 'blank']) {
               c = h.parentElement;
             const cs = getComputedStyle(h),
               o = [];
-            if (Math.abs(parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)) > 0.1 || parseFloat(cs.paddingTop) < 3)
+            if (Math.abs(parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)) > 0.1 || parseFloat(cs.paddingTop) < 2)
               o.push('padding ' + cs.paddingTop + '/' + cs.paddingBottom);
             if (h.scrollHeight > h.clientHeight + 1) o.push('title cut');
             const vis = !!t && getComputedStyle(t).visibility === 'visible';

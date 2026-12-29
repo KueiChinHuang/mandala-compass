@@ -13,6 +13,11 @@ button:disabled { opacity: .45; cursor: default; }
 .quiet { background: none; border-color: transparent; }
 :focus-visible { outline: 2.5px solid var(--focus); outline-offset: 1px; }
 .unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+/* What stays pale in dark mode too, so its focus ring is always dark */
+.sheet, .pop, .panel, .card, .this-area, .field { --focus: #5A4030; }
+.skip { position: fixed; z-index: 30; left: 16px; top: 12px; padding: 10px 16px; border-radius: 10px; background: var(--main); color: var(--on-main); font-weight: 600; }
+.skip:not(:focus) { width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
+#about:focus { outline: none; }
 [hidden] { display: none !important; }
 ask-dialog, clear-dialog, mandala-chart, mandala-list { display: contents; }
 
@@ -86,6 +91,7 @@ main { scroll-margin-top: 66px; max-width: 1500px; margin: auto; padding: 0 20px
 #app .sheet:has(.credit) { padding-bottom: 42px; }
 .credit { position: absolute; bottom: 14px; left: 0; right: 0; margin: 0; text-align: center; font-size: clamp(8px, .85cqw, 11px); line-height: 12px; color: #857264; }
 .chart { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 1.45cqw; aspect-ratio: 752 / 572; }
+.wide .chart:not(.one) { aspect-ratio: 752 / 800; } /* taller boxes than in the small chart on a phone */
 .block { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); gap: .3cqw; }
 .block.free { grid-template-rows: 1fr 5fr; grid-template-columns: 1fr; }
 .cell { position: relative; border-radius: .55cqw; background: var(--light); color: var(--text); overflow: hidden; box-shadow: inset 0 0 0 1px var(--edge); }
@@ -99,13 +105,16 @@ main { scroll-margin-top: 66px; max-width: 1500px; margin: auto; padding: 0 20px
 .ruler { position: absolute; left: -9999px; top: 0; visibility: hidden; white-space: pre-wrap; overflow-wrap: break-word; }
 .cell textarea { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; border: 0; border-radius: inherit; resize: none; background: none; color: inherit; font: inherit;
   line-height: 1.28; padding: .7cqw var(--pad); overflow: auto; overflow-wrap: break-word; scrollbar-width: none; font-size: var(--fs); }
-.cell { --base: clamp(12px, 1.02cqw, 15px); --fs: var(--base); --shrink: .72; --pad: .75cqw; } /* --shrink: how far fit() in fit.ts may go */
-.cell.name { color: var(--name); --base: clamp(15.3px, 1.29cqw, 18.6px); --shrink: .82; } /* even when it shrinks, a name is never smaller than what people write */
-.cell.centre { --base: clamp(18.5px, 1.55cqw, 23px); }
+/* --base: how large a text starts; fit() in fit.ts makes it smaller in its own cell, only as far as it needs. The names lead,
+   then what people write, then the prompts. A name keeps less space at its sides, so a long word stays whole. */
+.cell { --base: clamp(16px, 1.3cqw, 19px); --fs: var(--base); --pad: max(5.6px, .55cqw); }
+.cell.name { color: var(--name); --base: clamp(17.8px, 1.45cqw, 21px); --pad: 3px; }
+.cell.centre { --base: clamp(20px, 1.7cqw, 26px); }
 .cell.title { --base: clamp(20px, 1.9cqw, 28px); }
 .cell textarea { scroll-margin: 76px 0 20px; }
+.cell textarea.long { scrollbar-width: thin; }
 .cell textarea:focus { outline: 2.5px solid currentColor; outline-offset: -2.5px; }
-textarea::placeholder { color: currentColor; opacity: .62; font-weight: 400; font-size: var(--hint, 1em); }
+textarea::placeholder { color: currentColor; opacity: .74; font-weight: 400; font-size: var(--hint, 1em); }
 .grip { position: absolute; right: 2px; bottom: 2px; width: 30px; height: 30px; min-height: 0; padding: 0; border: 0; border-radius: 8px; background: var(--light); color: inherit; cursor: grab; touch-action: none; visibility: hidden; display: grid; place-items: center; }
 .name > .grip { background: var(--strong); }
 .grip svg { width: 16px; height: 16px; fill: currentColor; opacity: .75; }
@@ -122,18 +131,20 @@ textarea::placeholder { color: currentColor; opacity: .62; font-weight: 400; fon
 .wide .cell.item { display: flex; flex-direction: column; }
 .wide .cell.item textarea { position: static; flex: 1; min-height: 0; padding-block: calc(var(--pad) - .29em); }
 .wide .cell.item textarea:not(.prompt) { margin-top: calc(.29 * var(--small) - var(--pad)); }
-.wide .cell.item .prompt { flex: none; height: 2em; color: var(--prompt); font-size: var(--small); overflow: hidden; }
+.wide .cell.item .prompt { position: relative; z-index: 1; flex: none; height: 2em; color: var(--prompt); font-size: var(--small); overflow: hidden; }
 /* What people write stands out from the prompts by its darker colour. Its weight stays regular, so the area names lead. */
-.cell.item { --base: clamp(12.5px, 1.05cqw, 15.2px); --label: .72; --small: max(8.5px, min(var(--base) * var(--label), var(--fs) * .88)); }
+.cell.item { --floor: 13px; --small: max(8.4px, min(var(--base) * var(--most, .75), max(var(--floor), var(--fs) * .86), var(--fs) * .92)); }
 .wide .cell.item textarea:not(.prompt), .free .cell:not(.name) textarea { color: var(--action); }
 .wide .cell.item .prompt::placeholder { opacity: 0; }
-.wide .sel .cell.item .prompt::placeholder, .wide .cell.item:hover .prompt::placeholder { opacity: .7; }
+.wide .sel .cell.item .prompt::placeholder, .wide .cell.item:hover .prompt::placeholder { opacity: 1; }
+.cell.name textarea::placeholder { opacity: .8; }
+.cell.centre textarea::placeholder { opacity: .95; }
 .narrow .cell.item, .narrow .free .cell:not(.name) { color: var(--action); }
 .narrow .cell.item b { display: block; margin-bottom: .35cqw; font-weight: 400; font-size: .8em; color: var(--prompt); }
 .edit p { margin: 0; }
 .card.plain { background: #fff; color: #5A4030; }
 .card.plain textarea { background: #F6F1EA; }
-.card label { padding: 8px 12px 0; font-size: 13px; color: var(--prompt); }
+.card label { padding: 8px 12px 0; font-size: 16px; color: var(--prompt); }
 .card.solo:not(.name) textarea { color: var(--action); }
 
 /* titles are lit up in every area while one is edited */
@@ -143,7 +154,7 @@ textarea::placeholder { color: currentColor; opacity: .62; font-weight: 400; fon
 .tip { position: absolute; z-index: 1; pointer-events: none; padding: 1px clamp(4px, .6cqw, 7px); border-radius: 99px; background: rgb(255 255 255 / .72); font-size: clamp(10px, .95cqw, 11px); line-height: 1.45; white-space: nowrap; }
 .one .tip { padding: 2px 10px; font-size: 13px; }
 .wide .cell.item textarea:not(.prompt)::placeholder { opacity: 0; }
-.wide .cell.item:hover textarea:not(.prompt)::placeholder, .wide .cell.item textarea:not(.prompt):focus::placeholder { opacity: .62; }
+.wide .cell.item:hover textarea:not(.prompt)::placeholder, .wide .cell.item textarea:not(.prompt):focus::placeholder { opacity: .74; }
 .hint { text-wrap: balance; position: absolute; z-index: 3; width: max-content; max-width: 210px; padding: 6px 10px; border-radius: 10px; background: #fff; color: #5A4030; box-shadow: 0 0 0 1px #CDBFB1, 0 4px 14px rgb(60 40 20 / .2); font: 14px/1.35 var(--ui); pointer-events: none; }
 .grow { top: 2px; bottom: auto; cursor: pointer; }
 
@@ -177,19 +188,18 @@ textarea::placeholder { color: currentColor; opacity: .62; font-weight: 400; fon
 .wide .steps { padding: 0 0 10px; }
 .chart.one { display: block; aspect-ratio: auto; height: clamp(430px, calc(100vh - 250px), 780px); }
 .one .block { height: 100%; gap: 7px; }
-.one .cell { --base: 17px; --pad: 16px; border-radius: 12px; }
-.one .cell.item { --base: 18px; }
-.one .cell.name { --base: 22px; }
+.one .cell { --base: 22px; --pad: 16px; border-radius: 12px; }
+.one .cell.name { --base: 26px; }
 .one .cell textarea { padding-block: 14px; }
 
 /* upright tablets: the same chart, with taller cells */
 .tall .sheet { padding: 10px; }
-.tall .chart:not(.one) { aspect-ratio: 752 / 890; gap: 9px; }
+.tall .chart:not(.one) { aspect-ratio: 752 / 1240; gap: 9px; }
 .tall .chart:not(.one) .block { gap: 3px; }
-.tall .chart:not(.one) .cell { --base: clamp(11px, 1.45cqw, 13.5px); --pad: 5.8px; border-radius: 6px; }
-.tall .chart:not(.one) .cell.item { --base: clamp(11.5px, 1.45cqw, 13.5px); --label: .76; }
-.tall .chart:not(.one) .cell.name { --base: clamp(12.8px, 1.63cqw, 15.1px); --shrink: .9; }
-.tall .chart:not(.one) .cell.centre { --base: clamp(15.5px, 1.95cqw, 18.5px); }
+.tall .chart:not(.one) .cell { --base: clamp(12.5px, 1.8cqw, 18px); --pad: 5.6px; border-radius: 6px; }
+.tall .chart:not(.one) .cell.item { --floor: 11px; --most: .8; }
+.tall .chart:not(.one) .cell.name { --base: clamp(15.6px, 2.17cqw, 20px); --pad: 2px; }
+.tall .chart:not(.one) .cell.centre { --base: clamp(16.5px, 2.3cqw, 21px); }
 
 .narrow .steps h2 { order: 1; flex-basis: 100%; }
 
@@ -212,7 +222,7 @@ textarea::placeholder { color: currentColor; opacity: .62; font-weight: 400; fon
 .edit { margin-top: 18px; display: grid; gap: 10px; max-width: 760px; margin-inline: auto; }
 .edit h2 { font-size: 20px; margin: 8px 0 0; font-weight: 600; }
 .field { display: grid; gap: 6px; }
-.field textarea, .card textarea { width: 100%; border: 1px solid transparent; border-radius: 10px; padding: 11px 12px; line-height: 1.35; resize: none; display: block; field-sizing: content; min-height: 46px; font-size: 16px; }
+.field textarea, .card textarea { width: 100%; border: 1px solid transparent; border-radius: 10px; padding: 11px 12px; line-height: 1.35; resize: none; display: block; field-sizing: content; min-height: 46px; font-size: 20px; }
 .field textarea { background: #fff; color: #5A4030; border-color: #5A4030; font-weight: 600; }
 .card { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 4px; align-items: center; padding: 4px; border-radius: 12px; background: var(--light); color: var(--text); box-shadow: inset 0 0 0 1px var(--edge, transparent); }
 .card.name { background: var(--strong); }
@@ -221,7 +231,7 @@ textarea::placeholder { color: currentColor; opacity: .62; font-weight: 400; fon
 .card .grip { position: static; visibility: visible; width: 44px; height: 44px; }
 .card .moves { display: flex; }
 .card .moves button, .card .open { border: 0; background: none; padding: 0 10px; min-width: 44px; }
-.card .open { font-weight: 600; grid-column: 2; justify-self: start; }
+.card .open { color: var(--name); font-weight: 600; grid-column: 2; justify-self: start; }
 .card.solo { grid-template-columns: minmax(0, 1fr); }
 .card.solo textarea.big { min-height: 220px; }
 .this-area { display: grid; border-radius: 12px; background: var(--light); color: var(--text); box-shadow: inset 0 0 0 1px var(--edge); }
@@ -255,8 +265,8 @@ dialog .row { justify-content: flex-end; }
   .panel { gap: 10px; padding-left: 12px; }
 }
 @media (max-width: 859px) { .shape { gap: 0; } .panel .shape label { padding: 0 10px; } .panel .shape svg, #zoom span { display: none; } #zoom { padding: 0; width: 44px; justify-content: center; } }
-/* phones: the file on top, your steps by the thumb. The same width as WIDE in app.ts. */
-@media (max-width: 699.98px) {
+/* phones: the file on top, your steps by the thumb. The same words as PHONE in app.ts. */
+@media (max-width: 699.98px), (max-width: 999.98px) and (max-height: 499.98px) {
   .phone { display: inline; }
   #guide ol { grid-template-columns: 1fr; }
   header { gap: 4px 8px; }
