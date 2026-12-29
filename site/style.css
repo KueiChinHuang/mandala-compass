@@ -36,11 +36,11 @@ h1 { font-size: 28px; line-height: 1.1; margin: 0; font-weight: 600; }
 #paper button[aria-pressed=true] { background: light-dark(#F3EBE1, #4A3B31); box-shadow: inset 0 0 0 1px var(--soft); color: inherit; font-weight: 600; }
 #guide { grid-column: 1 / -1; margin-top: 4px; font-size: 15px; color: var(--soft); }
 #guide p { margin: 0; text-wrap: pretty; }
+#guide p + p { margin-top: 6px; }
 .link { position: relative; min-height: 0; padding: 0; border: 0; border-radius: 4px; background: none; color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
 .link:hover { color: var(--ink); text-decoration-thickness: 2px; }
 .link::after { content: ""; position: absolute; inset: -13px -6px; }
-.links { display: inline-block; white-space: nowrap; } /* side by side, so their tap areas never overlap */
-.link + .link { margin-left: 14px; } /* easier to tap */
+.phone { display: none; } /* words only a phone needs */
 #import-json, #more { background: light-dark(#DCCDBC, #5C4B3F); border-color: transparent; font-weight: 600; }
 #import-json:hover, #more:hover { border-color: var(--soft); }
 #more-wrap { display: none; }
@@ -77,7 +77,6 @@ main { scroll-margin-top: 66px; max-width: 1500px; margin: auto; padding: 0 20px
 /* below everything, and never in the files */
 #about { max-width: 640px; margin: 8px auto 0; padding: 20px 20px 40px; font-size: 15px; color: var(--soft); }
 #about h2 { margin: 24px 0 8px; font-size: 18px; font-weight: 600; color: var(--ink); }
-#why-title { scroll-margin-top: 80px; outline: none; }
 #about p { margin: 0 0 10px; text-wrap: pretty; }
 
 /* the chart is always a sheet of white paper */
@@ -256,6 +255,7 @@ dialog .row { justify-content: flex-end; }
 @media (max-width: 859px) { .move > span { display: none; } #larger { padding: 0; width: 44px; justify-content: center; } #larger span { display: none; } }
 /* phones: the file on top, your steps by the thumb. The same width as WIDE in app.js. */
 @media (max-width: 699.98px) {
+  .phone { display: inline; }
   header { gap: 4px 8px; }
   h1 { font-size: clamp(17px, 4.8vw, 26px); }
   #tagline { font-size: 13px; }
