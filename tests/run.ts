@@ -21,6 +21,10 @@ const run = (name: string) => new Promise<{ out: string; bad: boolean }>(done =>
 });
 
 await new Promise(r => setTimeout(r, 500)); // for the server to start
+if (server && server.exitCode !== null) {
+  console.log('The test server could not start. Is another one still running on port 8123?');
+  process.exit(1);
+}
 const waiting = [...list], failed: string[] = [];
 await Promise.all(Array.from({ length: jobs }, async () => {
   for (let name = waiting.shift(); name; name = waiting.shift()) {
