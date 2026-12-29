@@ -40,6 +40,8 @@ npm test
 
 To run only some of them, add their names: `npm test -- full pen`. The main steps can also run in Firefox and in WebKit, the engine in Safari: `npx playwright install firefox webkit`, then `npm test -- firefox webkit`.
 
+`npm run draft` makes a copy of the page in `draft/`, to try on a Claude page before a change goes live. The only code that is there for Claude is `tools/claude-downloads.ts`.
+
 ## What is where
 
 - `src/`: the scripts, in TypeScript. Names and words are in `settings.ts`, colours in `themes.ts` and lettering in `letterings.ts`. Each part of the page, such as the chart or the Download menu, is a web component in `src/parts/`.
