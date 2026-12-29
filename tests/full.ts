@@ -4,7 +4,7 @@ import { BASE, chromium, finish, ok, OUT, SAMPLE } from './setup.ts';
 const S = JSON.stringify(SAMPLE);
 const b = await chromium.launch();
 {
-  const c = await b.newContext({ viewport: { width: 1366, height: 1200 }, acceptDownloads: true }),
+  const c = await b.newContext({ viewport: { width: 1366, height: 1700 }, acceptDownloads: true }),
     p = await c.newPage();
   const errs: string[] = [],
     urls: string[] = [];
@@ -18,7 +18,7 @@ const b = await chromium.launch();
   await p.goto(BASE);
   ok('centre starts empty', (await p.inputValue('#centre')) === '' && (await p.getAttribute('#centre', 'placeholder')) === 'What’s at the heart of this?');
   for (const w of [1000, 1366]) {
-    await p.setViewportSize({ width: w, height: 1200 });
+    await p.setViewportSize({ width: w, height: 1700 });
     await p.waitForTimeout(150);
     await p.locator('.chart > .block:nth-child(5)').screenshot({ path: OUT + 'c' + w + '.png' });
   }
@@ -108,7 +108,7 @@ const b = await chromium.launch();
   await p.click('#prompt-1-2');
   ok('shared lit, no note', (await p.locator('.tip').count()) === 0 && (await p.locator('.cell.shared').count()) === 7);
   await p.screenshot({ path: OUT + 's1.png' });
-  await p.keyboard.press('End');
+  await p.keyboard.press('Control+End');
   await p.keyboard.type(' slowly');
   ok(
     'title edit shared',

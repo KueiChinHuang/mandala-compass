@@ -30,13 +30,6 @@ function choice(part: 'theme' | 'lettering', x: { id: string; name: string }, lo
     for (const b of e.currentTarget.parentElement!.parentElement!.querySelectorAll(`[id^=${part}-]`)) b.setAttribute('aria-pressed', String(b === e.currentTarget));
   } } }, look, x.name);
 }
-// Regular or larger words. The boxes on the page grow with them; the downloads stay the same.
-function size(on: boolean): HTMLElement {
-  return el('button', { type: 'button', id: `words-${on ? 'larger' : 'regular'}`, 'aria-pressed': String(on === store.doc.large), textContent: on ? 'Larger' : 'Regular', on: { click: e => {
-    store.setLarge(on);
-    for (const b of e.currentTarget.parentElement!.children) b.setAttribute('aria-pressed', String(b === e.currentTarget));
-  } } });
-}
 const row = (name: string, buttons: HTMLElement[]) => [el('span', { textContent: name }), el('div', {}, ...buttons)];
 
 export class StylePicker extends Part {
@@ -49,8 +42,7 @@ export class StylePicker extends Part {
     const rows = [...new Set(THEMES.map(t => t.row))];
     const box = el('div', { className: 'pop styles', role: 'group', 'aria-label': 'Style' },
       ...rows.flatMap(r => row(r, THEMES.filter(t => t.row === r).map(t => choice('theme', t, swatch(t), `${t.name} colours`)))),
-      ...row('Lettering', LETTERINGS.map(l => choice('lettering', l, letters(family(l)), `${l.name} lettering`))),
-      el('div', { className: 'size', role: 'group', 'aria-label': 'Size of the words' }, el('span', { textContent: 'Words' }), size(false), size(true)));
+      ...row('Lettering', LETTERINGS.map(l => choice('lettering', l, letters(family(l)), `${l.name} lettering`))));
     this.append(box);
     // On a phone, under the small chart, so it stays in view while the style changes
     if (!store.wide) box.style.top = `${the('app').querySelector('.frame')!.getBoundingClientRect().bottom - this.getBoundingClientRect().top + 6}px`;

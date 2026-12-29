@@ -91,6 +91,7 @@ main { scroll-margin-top: 66px; max-width: 1500px; margin: auto; padding: 0 20px
 #app .sheet:has(.credit) { padding-bottom: 42px; }
 .credit { position: absolute; bottom: 14px; left: 0; right: 0; margin: 0; text-align: center; font-size: clamp(8px, .85cqw, 11px); line-height: 12px; color: #857264; }
 .chart { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 1.45cqw; aspect-ratio: 752 / 572; }
+.wide .chart:not(.one) { aspect-ratio: 752 / 800; } /* taller boxes than in the small chart on a phone */
 .block { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); gap: .3cqw; }
 .block.free { grid-template-rows: 1fr 5fr; grid-template-columns: 1fr; }
 .cell { position: relative; border-radius: .55cqw; background: var(--light); color: var(--text); overflow: hidden; box-shadow: inset 0 0 0 1px var(--edge); }
@@ -106,9 +107,9 @@ main { scroll-margin-top: 66px; max-width: 1500px; margin: auto; padding: 0 20px
   line-height: 1.28; padding: .7cqw var(--pad); overflow: auto; overflow-wrap: break-word; scrollbar-width: none; font-size: var(--fs); }
 /* --base: how large a text starts; fit() in fit.ts makes it smaller in its own cell, only as far as it needs. The names lead,
    then what people write, then the prompts. A name keeps less space at its sides, so a long word stays whole. */
-.cell { --base: clamp(14px, 1.2cqw, 17px); --fs: var(--base); --pad: max(5.6px, .55cqw); }
-.cell.name { color: var(--name); --base: clamp(16px, 1.33cqw, 19.5px); --pad: 3px; }
-.cell.centre { --base: clamp(18.5px, 1.55cqw, 23px); }
+.cell { --base: clamp(16px, 1.3cqw, 19px); --fs: var(--base); --pad: max(5.6px, .55cqw); }
+.cell.name { color: var(--name); --base: clamp(17.8px, 1.45cqw, 21px); --pad: 3px; }
+.cell.centre { --base: clamp(20px, 1.7cqw, 26px); }
 .cell.title { --base: clamp(20px, 1.9cqw, 28px); }
 .cell textarea { scroll-margin: 76px 0 20px; }
 .cell textarea.long { scrollbar-width: thin; }
@@ -132,7 +133,7 @@ textarea::placeholder { color: currentColor; opacity: .74; font-weight: 400; fon
 .wide .cell.item textarea:not(.prompt) { margin-top: calc(.29 * var(--small) - var(--pad)); }
 .wide .cell.item .prompt { position: relative; z-index: 1; flex: none; height: 2em; color: var(--prompt); font-size: var(--small); overflow: hidden; }
 /* What people write stands out from the prompts by its darker colour. Its weight stays regular, so the area names lead. */
-.cell.item { --floor: 11px; --small: max(8.4px, min(var(--base) * .75, max(var(--floor), var(--fs) * .86), var(--fs) * .92)); }
+.cell.item { --floor: 13px; --small: max(8.4px, min(var(--base) * var(--most, .75), max(var(--floor), var(--fs) * .86), var(--fs) * .92)); }
 .wide .cell.item textarea:not(.prompt), .free .cell:not(.name) textarea { color: var(--action); }
 .wide .cell.item .prompt::placeholder { opacity: 0; }
 .wide .sel .cell.item .prompt::placeholder, .wide .cell.item:hover .prompt::placeholder { opacity: 1; }
@@ -143,7 +144,7 @@ textarea::placeholder { color: currentColor; opacity: .74; font-weight: 400; fon
 .edit p { margin: 0; }
 .card.plain { background: #fff; color: #5A4030; }
 .card.plain textarea { background: #F6F1EA; }
-.card label { padding: 8px 12px 0; font-size: 14px; color: var(--prompt); }
+.card label { padding: 8px 12px 0; font-size: 16px; color: var(--prompt); }
 .card.solo:not(.name) textarea { color: var(--action); }
 
 /* titles are lit up in every area while one is edited */
@@ -169,12 +170,8 @@ textarea::placeholder { color: currentColor; opacity: .74; font-weight: 400; fon
 .pop.styles { top: calc(100% + 6px); right: 0; width: 328px; padding: 10px; }
 .styles > div { display: grid; grid-template-columns: repeat(5, 58px); gap: 2px; }
 .letters { font-size: 23px; line-height: 32px; letter-spacing: 0; }
-.styles > .size { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
-.size span { margin-right: auto; padding: 0 4px; font-size: 14px; }
-.styles .size button { padding: 0 14px; font-size: 14px; border-color: #CDBFB1; place-items: center; }
-.styles .size button[aria-pressed=true] { border-color: #6F5A4A; }
-.styles > div:nth-last-child(2) { grid-template-columns: 1fr 1fr 1.25fr 1fr; }
-.styles > div:nth-last-child(2) button { padding: 2px 0 4px; gap: 0; letter-spacing: -.01em; }
+.styles > div:last-child { grid-template-columns: 1fr 1fr 1.25fr 1fr; }
+.styles > div:last-child button { padding: 2px 0 4px; gap: 0; letter-spacing: -.01em; }
 .styles > div + span { margin-top: 4px; }
 .styles button { display: grid; justify-items: center; gap: 4px; padding: 6px 0 4px; background: none; font-size: 13px; line-height: 1.3; }
 .styles button[aria-pressed=true] { background: #F3EBE1; border-color: #6F5A4A; font-weight: 600; }
@@ -191,34 +188,18 @@ textarea::placeholder { color: currentColor; opacity: .74; font-weight: 400; fon
 .wide .steps { padding: 0 0 10px; }
 .chart.one { display: block; aspect-ratio: auto; height: clamp(430px, calc(100vh - 250px), 780px); }
 .one .block { height: 100%; gap: 7px; }
-.one .cell { --base: 17px; --pad: 16px; border-radius: 12px; }
-.one .cell.item { --base: 18px; }
-.one .cell.name { --base: 22px; }
+.one .cell { --base: 22px; --pad: 16px; border-radius: 12px; }
+.one .cell.name { --base: 26px; }
 .one .cell textarea { padding-block: 14px; }
 
 /* upright tablets: the same chart, with taller cells */
 .tall .sheet { padding: 10px; }
-.tall .chart:not(.one) { aspect-ratio: 752 / 890; gap: 9px; }
+.tall .chart:not(.one) { aspect-ratio: 752 / 1240; gap: 9px; }
 .tall .chart:not(.one) .block { gap: 3px; }
-.tall .chart:not(.one) .cell { --base: clamp(11.5px, 1.7cqw, 16px); --pad: 5.2px; border-radius: 6px; }
-.tall .chart:not(.one) .cell.item { --floor: 9.5px; }
-.tall .chart:not(.one) .cell.name { --base: clamp(13px, 1.9cqw, 17.8px); --pad: 2px; }
-.tall .chart:not(.one) .cell.centre { --base: clamp(15.5px, 1.95cqw, 18.5px); }
-
-/* "Larger words" in the Style menu: the boxes grow taller, and the words with them */
-.wide.large .chart:not(.one) { aspect-ratio: 752 / 800; }
-.large .cell:not(.title) { --base: clamp(16px, 1.3cqw, 19px); }
-.large .cell.name { --base: clamp(17.8px, 1.45cqw, 21px); }
-.large .cell.centre { --base: clamp(20px, 1.7cqw, 26px); }
-.large .cell.item { --floor: 13px; }
-.large .one .cell, .large .one .cell.item { --base: 22px; }
-.large .one .cell.name { --base: 26px; }
-.tall.large .chart:not(.one) { aspect-ratio: 752 / 1240; }
-.tall.large .chart:not(.one) .cell { --base: clamp(14px, 1.95cqw, 18px); }
-.tall.large .chart:not(.one) .cell.item { --floor: 11px; }
-.tall.large .chart:not(.one) .cell.name { --base: clamp(15.6px, 2.17cqw, 20px); }
-.narrow.large .edit textarea { font-size: 20px; }
-.narrow.large .card label { font-size: 16px; }
+.tall .chart:not(.one) .cell { --base: clamp(12.5px, 1.8cqw, 18px); --pad: 5.6px; border-radius: 6px; }
+.tall .chart:not(.one) .cell.item { --floor: 11px; --most: .8; }
+.tall .chart:not(.one) .cell.name { --base: clamp(15.6px, 2.17cqw, 20px); --pad: 2px; }
+.tall .chart:not(.one) .cell.centre { --base: clamp(16.5px, 2.3cqw, 21px); }
 
 .narrow .steps h2 { order: 1; flex-basis: 100%; }
 
@@ -241,7 +222,7 @@ textarea::placeholder { color: currentColor; opacity: .74; font-weight: 400; fon
 .edit { margin-top: 18px; display: grid; gap: 10px; max-width: 760px; margin-inline: auto; }
 .edit h2 { font-size: 20px; margin: 8px 0 0; font-weight: 600; }
 .field { display: grid; gap: 6px; }
-.field textarea, .card textarea { width: 100%; border: 1px solid transparent; border-radius: 10px; padding: 11px 12px; line-height: 1.35; resize: none; display: block; field-sizing: content; min-height: 46px; font-size: 16px; }
+.field textarea, .card textarea { width: 100%; border: 1px solid transparent; border-radius: 10px; padding: 11px 12px; line-height: 1.35; resize: none; display: block; field-sizing: content; min-height: 46px; font-size: 20px; }
 .field textarea { background: #fff; color: #5A4030; border-color: #5A4030; font-weight: 600; }
 .card { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 4px; align-items: center; padding: 4px; border-radius: 12px; background: var(--light); color: var(--text); box-shadow: inset 0 0 0 1px var(--edge, transparent); }
 .card.name { background: var(--strong); }

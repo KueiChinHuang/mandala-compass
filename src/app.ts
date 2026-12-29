@@ -21,8 +21,7 @@ const app = the('app');
 
 // ---------- Layout ----------
 store.wide = !PHONE.matches; // always set before drawing, because every part looks at it
-const dress = () => { app.className = `${!store.wide ? 'narrow' : innerWidth < TALL ? 'wide tall' : 'wide'}${store.doc.large ? ' large' : ''}`; };
-store.on('style', dress);
+const dress = () => { app.className = !store.wide ? 'narrow' : innerWidth < TALL ? 'wide tall' : 'wide'; };
 store.on('draw', () => {
   const y = scrollY;
   closePanel();

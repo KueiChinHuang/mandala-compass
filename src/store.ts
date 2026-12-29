@@ -10,7 +10,7 @@ export interface Selection { area: number | null; item: number | null }
 interface Events {
   draw: undefined; // places changed or another sheet is open: draw everything again
   words: string; // someone wrote in this field
-  style: undefined; // other colours, lettering or size of the words
+  style: undefined; // other colours or lettering
   select: undefined; // another area or cell is selected
   saved: undefined; // the sheet is now in a JSON file
   fit: undefined; // the letters have another width, so the words need to fit again
@@ -95,13 +95,6 @@ class Store {
     this.log(part);
     this.tell('style', undefined);
     say(spoken);
-  }
-  setLarge(on: boolean): void {
-    if (this.doc.large === on) return;
-    this.doc.large = on;
-    this.log('large');
-    this.tell('style', undefined);
-    say(on ? 'Larger words' : 'Regular words');
   }
   // The two trade places, so the rest of the chart stays where it is.
   swapAreas(a: number, b: number): void {
