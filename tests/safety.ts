@@ -155,5 +155,15 @@ ok(
     `content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'"`,
   ),
 );
+// Every script the page starts with is named in index.html, and none that waits until it is needed
+const start = await b.newPage(),
+  started: string[] = [];
+start.on('request', r => {
+  if (r.url().endsWith('.js')) started.push(r.url().slice(BASE.length).replace(/^\//, ''));
+});
+await start.goto(BASE);
+await start.waitForSelector('.chart');
+const named = [...html.matchAll(/<link rel="modulepreload" href="([^"]+)"/g)].map(m => m[1]);
+ok(`${named.length} scripts load together`, named.length > 10 && [...new Set(started)].sort().join() === ['app.js', ...named].sort().join());
 ok('no script or style inside the page itself', !/<script(?![^>]*\bsrc=)|<style[ >]|\son\w+=|\sstyle=/i.test(html));
 await finish(b);
