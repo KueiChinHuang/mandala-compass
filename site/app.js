@@ -146,7 +146,7 @@ const DOTS = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="5" cy="3" 
 const GROW = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9 2h5v5h-1.7V4.9L9.6 7.6 8.4 6.4l2.7-2.7H9zM7 14H2V9h1.7v2.1l2.7-2.7 1.2 1.2-2.7 2.7H7z"/></svg>';
 function grip(area, item, twin = '') {
   const what = item === null ? title(area) : `${promptName(item)} in every area`;
-  const b = el('button', { type: 'button', className: 'grip', id: `grip-${area}-${item ?? 'name'}${twin}`, 'aria-label': `Move ${what}. Drag, use the arrow keys, or press for buttons.`, title: item === null ? 'Drag to move, or click for buttons' : 'Drag to move in every area, or click for buttons' });
+  const b = el('button', { type: 'button', className: 'grip', id: `grip-${area}-${item ?? 'name'}${twin}`, 'aria-label': `Move ${what}. Drag, use the arrow keys, or select it for buttons.`, title: item === null ? 'Drag to move, or click for buttons' : 'Drag to move in every area, or click for buttons' });
   b.innerHTML = DOTS; // fixed drawing, no typed text
   b.addEventListener('keydown', e => {
     const d = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[e.key];
@@ -644,7 +644,7 @@ $('example').onclick = async () => {
     if (had && !await ask('See the example here?', `It takes the place of what you’ve written${changed() ? ', and some of that isn’t in a JSON file yet' : ''}. Undo brings your words back while this page stays open.`, 'See the example')) return;
     example = write(next);
     replaceWith(next);
-    toast(`Here’s one way it can look. ${had ? 'Undo brings your words back.' : `When you’re ready for your own, press ${wide ? '' : '⋯, then '}Clear.`}`);
+    toast(`Here’s one way it can look. ${had ? 'Undo brings your words back.' : `When you’re ready for your own, use the Clear button${wide ? '' : ' in the ⋯ menu'}.`}`);
   } catch (e) { console.error(e); toast('The example didn’t open this time. Your page is just as it was.'); }
 };
 

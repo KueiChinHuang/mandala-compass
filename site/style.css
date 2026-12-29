@@ -42,7 +42,8 @@ h1 { font-size: 28px; line-height: 1.1; margin: 0; font-weight: 600; }
 #guide ol { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 28px; margin: 14px 0 0; padding: 0; list-style: none; counter-reset: step; line-height: 1.4; }
 #guide li { position: relative; padding-left: 34px; counter-increment: step; text-wrap: pretty; }
 #guide li::before { content: counter(step); position: absolute; left: 0; top: 0; width: 24px; height: 24px; border-radius: 50%; background: light-dark(#DCCDBC, #5C4B3F); color: var(--ink); font-size: 14px; font-weight: 600; line-height: 24px; text-align: center; }
-#guide li b { display: block; font-weight: 600; color: var(--ink); }
+#guide li b { display: block; }
+#guide li b, #guide strong { font-weight: 600; color: var(--ink); }
 .phone { display: none; } /* words only a phone needs */
 @media (max-width: 1099.98px) { #guide ol { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 #import-json, #more { background: light-dark(#DCCDBC, #5C4B3F); border-color: transparent; font-weight: 600; }
