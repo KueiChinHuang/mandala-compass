@@ -1,4 +1,4 @@
-// Areas glide when they trade places: from the other's place to their own, without holding anything up, and not at all with less motion.
+// Areas and prompts glide when they trade places: from the other's place to their own, without holding anything up, and not at all with less motion.
 import { BASE, chromium, finish, ok } from './setup.ts';
 import type { Page } from 'playwright';
 
@@ -52,9 +52,13 @@ for (const [w, h] of [[1366, 900], [768, 1024]] as const) {
   ok(`${w} the arrow keys too, and the focus goes along`, crossed(k) && k.focus === 'grip-2-name');
   await p.click('#undo');
   ok(`${w} undo in the middle of it`, (await p.inputValue('#name-1')) === 'Rest');
-  // A small title is in every area, so nothing glides
   await p.click('#item-0-0');
-  ok(`${w} not for the small titles`, (await after(p, { on: '#grip-0-0', key: 'ArrowRight' })).start.length === 0);
+  const s = await after(p, { on: '#grip-0-0', key: 'ArrowRight' });
+  ok(`${w} a prompt glides in all 8 areas`, crossed(s) && s.start.length === 16 && s.focus === 'grip-0-1');
+  await p.click('#name-0');
+  await p.click('#shape-open');
+  await p.click('#item-1-0');
+  ok(`${w} and not in an open box`, (await after(p, { on: '#grip-1-0', key: 'ArrowRight' })).start.length === 14);
 }
 {
   const p = await open(1366, 900);
@@ -72,11 +76,16 @@ for (const [w, h] of [[1366, 900], [768, 1024]] as const) {
   const p = await open(390, 800);
   const r = await after(p, { click: '#go-0-name-1' });
   ok('the list on a phone', crossed(r) && r.kinds.join() === 'card,card' && r.focus === 'go-1-name-1');
+  await p.click('.tabs button:nth-child(2)');
+  const s = await after(p, { click: '#go-null-0-1' });
+  ok('the prompts on a phone', crossed(s) && s.kinds.join() === 'card,card' && s.focus === 'go-null-1-1');
 }
 {
   const p = await open(1366, 900, 'reduce');
   await p.fill('#name-0', 'Rest');
   const r = await after(p, { on: '#grip-0-name', key: 'ArrowRight' });
   ok('still for people who turn motion off', r.start.length === 0 && (await p.inputValue('#name-1')) === 'Rest');
+  await p.click('#item-0-0');
+  ok('prompts too', (await after(p, { on: '#grip-0-0', key: 'ArrowRight' })).start.length === 0);
 }
 await finish(b);
