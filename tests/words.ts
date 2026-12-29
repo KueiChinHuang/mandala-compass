@@ -3,7 +3,8 @@ import fs from 'node:fs';
 import type { Page } from 'playwright';
 import { BASE, chromium, finish, ok } from './setup.ts';
 
-const b = await chromium.launch();
+// Newer Chrome on Linux rounds each letter to a whole pixel, so lines get longer than on people's own screens. This turns that off.
+const b = await chromium.launch({ args: ['--font-render-hinting=none'] });
 const errs: string[] = [];
 const open = async (width: number, height: number) => {
   const p = await b.newPage({ viewport: { width, height } });
