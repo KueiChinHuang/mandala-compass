@@ -2,12 +2,13 @@
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import { pathToFileURL } from 'node:url';
+import { hiddenAfterMoves, type Way } from './moved.ts';
 import { BASE, chromium, finish, ok, OUT, SITE } from './setup.ts';
 
 const b = await chromium.launch();
 const errs: string[] = [];
-const open = async (width: number, height: number, colorScheme: 'light' | 'dark' = 'light') => {
-  const p = await b.newPage({ viewport: { width, height }, colorScheme });
+const open = async (width: number, height: number, colorScheme: 'light' | 'dark' = 'light', reducedMotion: 'reduce' | 'no-preference' = 'no-preference') => {
+  const p = await b.newPage({ viewport: { width, height }, colorScheme, reducedMotion });
   p.setDefaultTimeout(8000);
   p.on('pageerror', e => errs.push(e.message));
   await p.goto(BASE);
@@ -43,6 +44,14 @@ const jobs = [
       if (at) hidden.push(at);
     }
     ok(`${w} ${key}: ${stops} stops, none hidden ${hidden}`, stops > 30 && !hidden.length);
+    await p.close();
+  })),
+  ...[[1366, 700], [768, 900], [390, 700], [360, 560]].flatMap(([w, h]) => (['reduce', 'no-preference'] as const).map(async motion => {
+    const p = await open(w, h, 'light', motion);
+    for (const way of (w < 700 ? ['arrows', 'Enter', 'Space'] : ['arrows']) as Way[]) {
+      const hidden = await hiddenAfterMoves(p, way);
+      ok(`${w} moving an area with ${way}, ${motion}: never behind the bar ${hidden}`, !hidden.length);
+    }
     await p.close();
   })),
   (async () => {

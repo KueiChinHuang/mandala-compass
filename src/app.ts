@@ -63,18 +63,22 @@ if (/iPhone|iPad/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userA
 // ---------- Keyboard ----------
 // The bar covers a strip of the window. When a key moves the focus to something under it, the page scrolls it clear.
 const clearOfBar = (n: Element) => {
-  const at = n.getBoundingClientRect(), bar = document.querySelector('.bar')!.getBoundingClientRect(), space = 10;
-  const top = (store.wide ? Math.max(0, bar.bottom) : 0) + space, bottom = (!store.wide && bar.height ? bar.top : innerHeight) - space;
-  if (at.top < top || at.height > bottom - top) scrollBy(0, at.top - top);
-  else if (at.bottom > bottom) scrollBy(0, at.bottom - bottom);
+  const { top, bottom, height } = n.getBoundingClientRect(), bar = document.querySelector('.bar')!.getBoundingClientRect(), space = 10;
+  const area = n.closest('[data-kind="area"]');
+  const gliding = area ? new DOMMatrix(getComputedStyle(area).transform).m42 : 0; // how far it still is from its place
+  const from = (store.wide ? Math.max(0, bar.bottom) : 0) + space, to = (!store.wide && bar.height ? bar.top : innerHeight) - space;
+  if (top - gliding < from || height > to - from) scrollBy(0, top - gliding - from);
+  else if (bottom - gliding > to) scrollBy(0, bottom - gliding - to);
 };
-addEventListener('keydown', () => {
+// It listens before the parts do, to know where the focus was. The space bar presses a button when it comes up.
+for (const type of ['keydown', 'keyup'] as const) addEventListener(type, e => {
+  if (e.ctrlKey || e.metaKey) return; // undo and redo leave the page where it is
   const before = document.activeElement;
   requestAnimationFrame(() => {
     const now = document.activeElement;
     if (now && now !== before && the('app').contains(now)) clearOfBar(now);
   });
-});
+}, true);
 
 // ---------- The browser tab ----------
 const nameTab = () => {

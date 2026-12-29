@@ -2,6 +2,7 @@
 // Install them first with npx playwright install firefox webkit.
 import fs from 'node:fs';
 import { chromium, firefox, webkit, type BrowserType, type Page } from 'playwright';
+import { hiddenAfterMoves } from './moved.ts';
 import { BASE, finish, ok, OUT, SAMPLE } from './setup.ts';
 
 const BROWSERS: Record<string, BrowserType> = { chromium, firefox, webkit };
@@ -53,6 +54,13 @@ for (const name of process.argv.slice(2)) {
   check('SVG', String(await download(p, 'svg', `${OUT}${name}.svg`)).startsWith('<svg'));
   check('PNG', (await download(p, 'png', `${OUT}${name}.png`)).subarray(1, 4).toString() === 'PNG');
 
+  await p.setViewportSize({ width: 390, height: 700 });
+  await p.waitForSelector('.narrow');
+  if (await p.locator('#toast').isVisible()) await p.click('#toast button');
+  const hidden = await hiddenAfterMoves(p, 'arrows');
+  check(`moving with the arrow keys, never behind the bar ${hidden}`, !hidden.length);
+  await p.goto(BASE);
+  await p.setInputFiles('#file', { name: 'a.json', mimeType: 'application/json', buffer: Buffer.from(S) });
   await p.setViewportSize({ width: 390, height: 800 });
   await p.click('#open-1');
   await p.fill('#item-1-0', 'on a phone');
