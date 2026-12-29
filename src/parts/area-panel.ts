@@ -1,7 +1,7 @@
 // <area-panel>: the controls for the selected area, in that area's colour. Only what acts on the area goes here.
-import { $, el, grow, tint } from '../dom.js';
+import { el, grow, tint } from '../dom.js';
 import { store } from '../store.js';
-import { freeSwitch } from './controls.js';
+import { shapeChoice } from './controls.js';
 import { Part } from './part.js';
 
 export class AreaPanel extends Part {
@@ -21,23 +21,12 @@ export class AreaPanel extends Part {
     const name = store.title(area);
     this.replaceChildren(tint(el('div', { className: 'panel', role: 'group', 'aria-label': `Selected area: ${name}` },
       el('b', { textContent: name, title: name }),
-      freeSwitch(area),
-      open === null ? this.larger(area) : null,
-      this.moves(area)), area));
+      shapeChoice(area),
+      open === null ? this.zoom(area) : null), area));
   }
-  private larger(i: number): HTMLElement {
-    return el('button', { type: 'button', id: 'larger', title: 'Open larger', 'aria-label': 'Open larger', on: { click: () => store.go(i) } },
-      grow(), el('span', { textContent: 'Open larger' }));
-  }
-  private moves(i: number): HTMLElement {
-    const b = (by: number, sign: string, word: string) => el('button', {
-      type: 'button', id: `move-area-${by}`, className: 'arrow', disabled: i + by < 0 || i + by > 7, textContent: sign, title: word, 'aria-label': `Move area ${word.toLowerCase()}`,
-      on: {
-        pointerdown: e => { if (e.pointerType === 'mouse') e.preventDefault(); }, // the focus stays where someone writes
-        click: () => { store.move(i, null, by); $(`move-area-${by}`)?.focus(); },
-      },
-    });
-    return el('span', { className: 'move' }, el('span', { textContent: 'Move' }), b(-1, '←', 'Earlier'), b(1, '→', 'Later'));
+  private zoom(i: number): HTMLElement {
+    return el('button', { type: 'button', id: 'zoom', title: 'Zoom in', 'aria-label': 'Zoom in', on: { click: () => store.go(i) } },
+      grow(), el('span', { textContent: 'Zoom in' }));
   }
 }
 customElements.define('area-panel', AreaPanel);

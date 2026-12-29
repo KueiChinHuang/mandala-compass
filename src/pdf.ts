@@ -14,7 +14,7 @@ type Size = [width: number, height: number];
 const PAPER: Record<Paper | 'a3', Size> = { letter: [792, 612], a4: [841.89, 595.28], a3: [1190.55, 841.89] };
 // The two proportions of the chart, in points. bottom holds the credit line. Gaps are thin between cells and wide between areas.
 //   head  how much of a cell its small title may take when something is written under it
-//   size  the text sizes; item is for a cell with a small title, open for a cell or free space without one
+//   size  the text sizes; item is for a cell with a small title, open for a cell or open box without one
 interface Form {
   margin: number; top: number; titleAt: number; bottom: number; thin: number; wide: number; pad: number; head: number;
   atTop?: boolean; // the words start at the top of each cell
@@ -513,7 +513,7 @@ async function layOut<Op>(page: Page<Op>, doc: Sheet, W: number, H: number, form
       page.tile(bx, by, bw, nh, c.strong, c.edge);
       await page.text(area.name, bx, by, bw, nh, c.name, size.name, true, true);
       page.tile(bx, by + nh + thin, bw, bh - nh - thin, c.light, c.edge);
-      if (await page.text(area.freeText, bx, by + nh + thin, bw, bh - nh - thin, c.action, size.open)) small.push(`the free space in ${label}`);
+      if (await page.text(area.freeText, bx, by + nh + thin, bw, bh - nh - thin, c.action, size.open)) small.push(`the open box in ${label}`);
     } else {
       page.tile(nx, ny, cw, ch, c.strong, c.edge);
       await page.text(area.name, nx, ny, cw, ch, c.name, size.name, true, true);

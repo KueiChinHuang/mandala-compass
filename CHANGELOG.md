@@ -6,6 +6,9 @@ What you would notice when using Mandala Compass, newest first.
 
 These changes are already on the live page.
 
+- Each area shows how it can look: "8 small boxes" or "1 open box", in place of the "Free space" switch. What you wrote in the other one is kept.
+- "Zoom in" opens one area large. It was called "Open larger".
+- To move an area or a prompt without dragging, select its dots and choose what it trades places with.
 - What you write is easier to read, on the page and in every download: darker, under smaller, lighter prompts. Area names stand out most: larger, bolder and darker than before.
 - Four short steps at the top show how to begin, and how to keep what you write.
 - The browser tab has its own icon, a small mandala. So does your home screen, if you add the page to an iPhone or iPad.

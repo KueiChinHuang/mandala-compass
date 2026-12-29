@@ -45,7 +45,7 @@ export class MandalaChart extends Part {
     const { free } = store.area(i);
     const name = el('div', { className: 'cell name' }, nameField(i, this.picks(i)));
     if (store.open === null) name.append(
-      el('button', { type: 'button', id: `grow-${i}`, className: 'grip grow', title: 'Open larger', 'aria-label': `Open ${store.title(i)} larger`, on: { click: () => store.go(i) } }, grow()),
+      el('button', { type: 'button', id: `grow-${i}`, className: 'grip grow', title: 'Zoom in', 'aria-label': `Zoom in on ${store.title(i)}`, on: { click: () => store.go(i) } }, grow()),
       grip(i, null));
     const block = tint(el('div', { className: `block${free ? ' free' : ''}`, role: 'group', 'aria-label': `Area ${i + 1}`, data: { kind: 'area', at: i } }), i);
     if (free) { block.append(name, el('div', { className: 'cell' }, freeField(i, this.picks(i)))); return block; }

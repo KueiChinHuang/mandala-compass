@@ -29,7 +29,7 @@ export function el<K extends keyof HTMLElementTagNameMap>(tag: K, props: Props<H
   return n;
 }
 
-// The two small drawings on buttons that the scripts make
+// The small drawings on buttons that the scripts make
 const SVG = 'http://www.w3.org/2000/svg';
 const shape = (tag: string, attributes: Record<string, string>) => {
   const n = document.createElementNS(SVG, tag);
@@ -42,6 +42,9 @@ const drawing = (...shapes: SVGElement[]) => {
   return n;
 };
 export const dots = () => drawing(...['3', '8', '13'].flatMap(cy => ['5', '11'].map(cx => shape('circle', { cx, cy, r: '1.5' }))));
+const boxes = (...all: [x: number, y: number, width: number, height: number][]) => drawing(...all.map(([x, y, width, height]) => shape('rect', { x: `${x}`, y: `${y}`, width: `${width}`, height: `${height}`, rx: '1' })));
+export const smallBoxes = () => boxes(...[1, 6, 11].flatMap(y => [1, 6, 11].map((x): [number, number, number, number] => [x, y, 4, 4])));
+export const openBox = () => boxes([1, 1, 14, 4], [1, 6, 14, 9]);
 export const grow = () => drawing(shape('path', { d: 'M9 2h5v5h-1.7V4.9L9.6 7.6 8.4 6.4l2.7-2.7H9zM7 14H2V9h1.7v2.1l2.7-2.7 1.2 1.2-2.7 2.7H7z' }));
 
 // A tinted part of the page points at the colours of its place, 0 to 7 or the centre; look.ts says what those are.

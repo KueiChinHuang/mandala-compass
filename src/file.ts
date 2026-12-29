@@ -32,7 +32,7 @@ export const blank = (): Sheet => ({
   areas: Array.from({ length: 8 }, () => ({ name: '', free: false, freeText: '', items: Array<string>(8).fill('') })),
 });
 // The sheet with some of its words taken away. The colours and the lettering always stay.
-//   actions  what is written in the cells and free spaces; prompts  the shared titles; everything  all words
+//   actions  what is written in the cells and open boxes; prompts  the shared titles; everything  all words
 const actionsCleared = (areas: Area[]): Area[] => areas.map(a => ({ ...a, freeText: '', items: Array(8).fill('') }));
 export type Clearing = 'actions' | 'prompts' | 'everything';
 export const CLEAR: Record<Clearing, (doc: Sheet) => Sheet> = {
@@ -79,7 +79,7 @@ export function markdown(doc: Sheet): string {
     `**In the centre:** ${line(doc.centre) || 'left open'}`];
   doc.areas.forEach((a, i) => {
     out.push(`## Area ${i + 1}: ${line(a.name) || 'no name yet'}`);
-    if (a.free) { out.push(safe(a.freeText) || 'Free space, left open.'); return; }
+    if (a.free) { out.push(safe(a.freeText) || 'Left open.'); return; }
     const list: string[] = [], open: string[] = [];
     a.items.forEach((t, k) => {
       const head = line(doc.prompts[k]!), text = safe(t).replace(/\n/g, '\n  ');

@@ -67,7 +67,7 @@ for (const mode of ['chart', 'larger']) {
     await p.setViewportSize({ width: w, height: 900 });
     await p.waitForTimeout(25);
     if (w === 1500) {
-      if (mode === 'larger') await p.click('#larger');
+      if (mode === 'larger') await p.click('#zoom');
     }
     if (w === 1500 || w === 690) {
       const s = w >= 700 ? '#item-6-1' : mode === 'larger' ? '#item-6-1' : '#name-6';

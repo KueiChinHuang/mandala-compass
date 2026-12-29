@@ -2,7 +2,7 @@
 import { $, el, tint } from '../dom.js';
 import { DEFAULT_TITLE, PLACES, WORD } from '../settings.js';
 import { store, type Tab } from '../store.js';
-import { credit, freeSwitch, steps } from './controls.js';
+import { credit, shapeChoice, steps } from './controls.js';
 import { centreField, freeField, itemField, nameField, promptField, titleField } from './fields.js';
 import { grip } from './moving.js';
 import { Part } from './part.js';
@@ -69,9 +69,9 @@ export class MandalaList extends Part {
       el('h2', { textContent: 'Title' }), el('div', { className: 'field' }, titleField()),
       el('h2', { textContent: 'Centre' }), el('div', { className: 'field' }, centreField()),
       el('h2', { textContent: '8 areas' }),
-      ...store.doc.areas.map((a, i) => tint(el('div', { className: 'card name', data: { kind: 'area', at: i } },
+      ...store.doc.areas.map((_, i) => tint(el('div', { className: 'card name', data: { kind: 'area', at: i } },
         grip(i, null), nameField(i), this.upDown(i, null),
-        el('button', { type: 'button', id: `open-${i}`, className: 'open', textContent: a.free ? 'Open its free space' : 'Write in this area', 'aria-label': `Open ${store.title(i)}`, on: { click: () => store.go(i) } })), i)),
+        el('button', { type: 'button', id: `open-${i}`, className: 'open', textContent: 'Write in this area', 'aria-label': `Write in this area: ${store.title(i)}`, on: { click: () => store.go(i) } })), i)),
     ];
   }
   private prompts(): HTMLElement[] {
@@ -83,7 +83,7 @@ export class MandalaList extends Part {
   private oneArea(i: number): HTMLElement[] {
     const { free, items } = store.area(i);
     const card = (...inside: HTMLElement[]) => tint(el('div', { className: 'card solo' }, ...inside), i);
-    const top = [steps(i, `Area ${i + 1}`, 'All areas'), tint(el('div', { className: 'this-area' }, el('div', { className: 'card name solo' }, nameField(i)), freeSwitch(i)), i)];
+    const top = [steps(i, `Area ${i + 1}`, 'All areas'), tint(el('div', { className: 'this-area' }, el('div', { className: 'card name solo' }, nameField(i)), shapeChoice(i)), i)];
     if (free) {
       const field = freeField(i);
       field.className = 'big';
