@@ -6,6 +6,7 @@ What you would notice when using Mandala Compass, newest first.
 
 These changes are already on the live page.
 
+- When two areas trade places, they glide past each other, so you can see what moved. They stay still if your device is set to reduce motion.
 - Each area shows how it can look: "8 small boxes" or "1 open box", in place of the "Free space" switch. What you wrote in the other one is kept.
 - "Zoom in" opens one area large. It was called "Open larger".
 - To move an area or a prompt without dragging, select its dots and choose what it trades places with.

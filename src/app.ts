@@ -1,5 +1,6 @@
 // Starts the page: chooses the layout, and joins the buttons in index.html to what they do. Each part is in parts/.
 import { $, the } from './dom.js';
+import './glide.js';
 import { paint } from './look.js';
 import { openExample, openFile } from './opening.js';
 import './parts/area-panel.js';

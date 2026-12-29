@@ -9,6 +9,7 @@ export interface Selection { area: number | null; item: number | null }
 
 interface Events {
   draw: undefined; // places changed or another sheet is open: draw everything again
+  trade: { from: number; to: number }; // the area in one place traded with the area in the other, and is drawn there
   words: string; // someone wrote in this field
   style: undefined; // other colours or lettering
   select: undefined; // another area or cell is selected
@@ -104,6 +105,7 @@ class Store {
     if (this.open !== null) this.open = this.open === a ? b : this.open === b ? a : this.open;
     this.log();
     this.draw();
+    this.tell('trade', { from: a, to: b });
     say(`${this.title(b)} is now in place ${b + 1} of 8`);
   }
   // A small title is shared, so it moves in every area and takes what is written under it along.
