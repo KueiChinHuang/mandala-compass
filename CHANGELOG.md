@@ -11,6 +11,7 @@ These changes are already on the live page.
 - The browser tab has its own icon, a small mandala. So does your home screen, if you add the page to an iPhone or iPad.
 - The browser tab shows your sheet's title.
 - Downloads are named after your sheet's title, with the date and time.
+- On a phone, the first tap after moving something always counts.
 - A space takes up to 20,000 characters, and tells you when it's full, so a saved page always opens again.
 - A drawing (SVG) opens even when the title has unusual characters in it.
 - In the text for your AI (Markdown), links and pictures from someone else's sheet stay plain words.

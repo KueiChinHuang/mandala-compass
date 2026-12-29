@@ -29,6 +29,7 @@ export function grip(area: number | null, item: number | null, twin = ''): HTMLB
         $(gripId(movedBy(m, by)))?.focus();
       },
       pointerdown: e => drag(e, e.currentTarget, m),
+      touchmove: e => { if (dragged) e.preventDefault(); }, // or a quick drag counts as a scroll, and the next tap only stops it
       click: ({ currentTarget: b }) => {
         if (!store.wide || dragged) return;
         if (isOpen(b)) closePanel(true); else openMoves(b, m);
