@@ -16,8 +16,8 @@
     "test": "npm run build && npm run types && node tests/run.ts"
   },
   "devDependencies": {
-    "@types/node": "22.20.8",
-    "playwright": "1.63.0",
+    "@types/node": "26.6.12",
+    "playwright": "1.66.1",
     "typescript": "7.1.2"
   }
 }
