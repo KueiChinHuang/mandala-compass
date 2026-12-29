@@ -6,6 +6,7 @@ What you would notice when using Mandala Compass, newest first.
 
 These changes are already on the live page.
 
+- When two areas trade places, they glide past each other, so you can see what moved. They stay still if your device is set to reduce motion.
 - The words on the sheet are larger, in taller boxes with more room to write. A long text gets smaller only in its own box, until all of it fits.
 - When you zoom in on a computer, the page changes to its larger, simpler layout sooner. A phone on its side gets it too.
 - With the keyboard, you can always see where you are, in dark mode too, and you can skip the chart.
