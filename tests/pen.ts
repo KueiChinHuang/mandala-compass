@@ -45,7 +45,7 @@ const get = async (name: string) => {
   const i = run('pdfinfo', f);
   ok(`${name} one page`, /Pages:\s+1\n/.test(i) && /1190.55 x 841.89/.test(i));
   console.log('     ', await p.textContent('#toast span'), fs.statSync(f).size);
-  return flat(run('pdftotext', f, '-'));
+  return flat(run('pdftotext', '-raw', f, '-')); // raw: guessing at the layout can lose a letter that is in the file
 };
 const open = async (j: object) => {
   await p.setInputFiles('#file', { name: 'x.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(j)) });
