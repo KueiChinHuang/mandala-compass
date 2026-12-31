@@ -139,7 +139,7 @@ export const words: Words = {
 // **…** is bold. {…} shows only on a phone.
 export const page: Record<string, string> = {
   name: words.name,
-  tagline: '慢慢來，一次一小步',
+  tagline: '九宮格目標表，一次一小步',
   language: '語言',
   yourFile: '你的檔案',
   openFile: '打開檔案',
