@@ -6,6 +6,7 @@ What you would notice when using Mandala Compass, newest first.
 
 These changes are already on the live page.
 
+- A line of Chinese or Japanese keeps the usual size and wraps, instead of getting smaller first.
 - When two areas or two prompts trade places, they glide past each other, so you can see what moved. They stay still if your device is set to reduce motion.
 - When you move an area with the keyboard, its dots and arrows no longer end up hidden behind the bar.
 - The words on the sheet are larger, in taller boxes with more room to write. A long text gets smaller only in its own box, until all of it fits.

@@ -28,13 +28,15 @@ export function textWidth(t: Field): number {
   return ruler.offsetWidth;
 }
 
+// Chinese and Japanese have no spaces: a line may end after almost any character, so each counts as a word of its own
+const BETWEEN_WORDS = /\s+|(?=[\p{scx=Han}\p{scx=Hiragana}\p{scx=Katakana}\p{scx=Bopomofo}\uFF00-\uFFEF])|(?<=[\p{scx=Han}\p{scx=Hiragana}\p{scx=Katakana}\p{scx=Bopomofo}\uFF00-\uFFEF])/u;
 // Whether a word is too long for its line, so that it would be cut in two
 const pen = document.createElement('canvas').getContext('2d')!;
 function wordBreaks(t: Field): boolean {
   const c = getComputedStyle(t);
   pen.font = `${c.fontWeight} ${c.fontSize} ${c.fontFamily}`;
   const room = t.clientWidth - px(c.paddingLeft) - px(c.paddingRight);
-  return t.value.split(/\s+/).some(word => pen.measureText(word).width > room);
+  return [...new Set(t.value.split(BETWEEN_WORDS))].some(word => pen.measureText(word).width > room);
 }
 
 export const promptIn = (cell: Element): Field | null => cell.querySelector<Field>('.prompt');
