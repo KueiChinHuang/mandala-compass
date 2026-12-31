@@ -1,7 +1,7 @@
 // Starts the page: chooses the layout, and joins the buttons in index.html to what they do. Each part is in parts/.
 import { $, say, the } from './dom.js';
 import './glide.js';
-import { language, LANGUAGES, setLanguage, showWords, words } from './language.js';
+import { language, LANGUAGES, setLanguage, showWords, words, type Language } from './language.js';
 import { paint } from './look.js';
 import { openExample, openFile } from './opening.js';
 import './parts/area-panel.js';
@@ -103,29 +103,32 @@ file.addEventListener('change', () => {
 for (const id of ['clear-open', 'more-clear']) the(id).addEventListener('click', () => document.querySelector<ClearDialog>('clear-dialog')!.open());
 
 // ---------- Language ----------
-// The link to the page in the other language, in that language. It changes the open page, so nothing people wrote is lost.
-const link = the<HTMLAnchorElement>('language');
-const other = () => LANGUAGES.find(l => l !== language)!;
-const nameLink = () => {
-  const { code, words: { ownName } } = other();
-  link.textContent = ownName; link.lang = link.hreflang = code; link.href = `?lang=${code}`;
-};
-link.addEventListener('click', e => {
-  if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return; // opens the link in a new tab or window
-  e.preventDefault();
+// A link for each language, in that language. It changes the open page, so nothing people wrote is lost.
+const links = [...the('language').querySelectorAll('a')];
+const markLink = () => { for (const a of links) if (a.lang === language.code) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); };
+async function change(next: Language): Promise<void> {
   const example = store.text === store.example;
-  setLanguage(other());
-  nameLink();
+  setLanguage(next);
+  markLink();
   the('toast').hidden = true; // it is in the language before
   store.translate();
-  if (example) void openExample(true);
+  if (example) await openExample(true);
+}
+for (const a of links) a.addEventListener('click', e => {
+  if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return; // opens the link in a new tab or window
+  e.preventDefault();
+  const next = LANGUAGES.find(l => l.code === a.lang)!;
+  if (next === language) return;
+  // One page fades into the other, where the browser can and the person doesn't mind movement
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (still || !document.startViewTransition) void change(next); else document.startViewTransition(() => change(next));
   // So the address can be shared or kept. A page shown inside another one may not change it, and works without.
-  try { history.replaceState(null, '', `?lang=${language.code}`); } catch { /* the link still works */ }
-  say(words.language);
+  try { history.replaceState(null, '', a.href); } catch { /* the link still works */ }
+  say(next.words.language);
 });
 
 // ---------- Start ----------
 showWords();
-nameLink();
+markLink();
 store.draw();
 void document.fonts.ready.then(() => store.fit());

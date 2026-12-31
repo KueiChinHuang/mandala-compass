@@ -1,7 +1,6 @@
 // The English words that the scripts show. The other English words on the page are in site/index.html.
 // Every language has the same list; the build stops if one is missing. n is a number that people see, counted from 1.
 export const en = {
-  ownName: 'English', // what the language is called in itself
   name: 'Mandala Compass',
   // The small line at the bottom of the sheet and of every PDF, PNG and SVG. It credits the sheet, not what people write in it.
   credit: 'Mandala Compass © 2026 Doris Huang',

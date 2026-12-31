@@ -40,8 +40,14 @@ h1 { font-size: 28px; line-height: 1.1; margin: 0; font-weight: 600; }
 #paper { display: flex; flex: none; gap: 2px; padding-right: 6px; }
 #paper button { width: auto; min-height: 36px; padding: 0 8px; font-size: 13px; font-weight: 400; color: var(--soft); }
 #paper button[aria-pressed=true] { background: light-dark(#F3EBE1, #4A3B31); box-shadow: inset 0 0 0 1px var(--soft); color: inherit; font-weight: 600; }
-#language { display: flex; align-items: center; min-height: 44px; padding: 0 10px; border-radius: 10px; color: inherit; font-size: 15px; text-underline-offset: 3px; white-space: nowrap; }
-#language:hover { background: var(--btn); }
+/* the languages: quiet words, the current one darker, with a fine line between them */
+#language { display: flex; margin-right: 8px; font-size: 14px; line-height: 20px; white-space: nowrap; }
+#language a { position: relative; padding: 0 11px; border-radius: 4px; color: var(--soft); text-decoration: none; transition: color .15s; }
+#language a:hover, #language a[aria-current] { color: var(--ink); }
+#language a[aria-current] { font-weight: 600; cursor: default; }
+#language a + a { border-left: 1px solid var(--line); border-radius: 0 4px 4px 0; }
+#language a::after { content: ""; position: absolute; inset: -12px 0; } /* easy to tap */
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .3s; }
 #guide { grid-column: 1 / -1; margin-top: 4px; font-size: 15px; color: var(--soft); }
 #guide p { margin: 0; text-wrap: pretty; }
 .link { position: relative; min-height: 0; padding: 0; border: 0; border-radius: 4px; background: none; color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
@@ -276,7 +282,11 @@ dialog .row { justify-content: flex-end; }
   header { grid-template-columns: 1fr auto; gap: 4px 8px; }
   h1 { font-size: clamp(17px, 4.8vw, 26px); }
   #tagline { font-size: 13px; }
-  #language { grid-row: 2; justify-self: start; margin: -8px 0 -8px -10px; }
+  .top { display: contents; }
+  h1 { grid-area: 1 / 1; }
+  .actions { grid-area: 1 / 2; }
+  #tagline { grid-area: 2 / 1; margin: 0; }
+  #language { grid-area: 2 / 2; justify-self: end; margin: 0 -11px 0 0; font-size: 13px; }
   .actions { flex-wrap: nowrap; }
   #import-json, #clear-open, #tools { display: none; }
   #more-wrap { display: block; }

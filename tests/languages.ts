@@ -62,13 +62,13 @@ const values = (p: Page) => p.evaluate(() => [...document.querySelectorAll('text
   await p.click('#lettering-journal');
   await p.keyboard.press('Escape');
   const mine = await values(p);
-  await p.click('#language');
+  await p.click('#language a:not([aria-current])');
   await p.waitForTimeout(300);
   const at = (id: string) => p.inputValue(id);
   ok('own words stay', (await at('#centre')) === 'Slow down 慢慢來' && (await at('#item-0-0')) === 'My own book' && (await at('#prompt-0-2')) === 'My own prompt');
   ok('starting prompts follow, also a moved one', (await at('#prompt-0-0')) === zh.startPrompts[1] && (await at('#prompt-0-1')) === zh.startPrompts[0] && (await at('#prompt-0-3')) === zh.startPrompts[3]);
   ok('empty title', (await p.getAttribute('#title', 'placeholder')) === zh.title && (await p.title()) === zh.name);
-  ok('the address and the link', p.url().endsWith('?lang=zh-Hant') && (await p.textContent('#language')) === 'English');
+  ok('the address and the link', p.url().endsWith('?lang=zh-Hant') && (await p.textContent('#language [aria-current]')) === '中文');
   ok('the default font', (await p.evaluate(() => getComputedStyle(document.querySelector('.sheet')).fontFamily)).includes('clean'));
   await p.click('#style');
   ok('colours but no letterings', (await p.locator('[id^=theme-]').count()) === 8 && (await p.locator('[id^=lettering-]').count()) === 0);
@@ -78,7 +78,7 @@ const values = (p: Page) => p.evaluate(() => [...document.querySelectorAll('text
   for (let i = 0; i < 9; i++) if (await p.isEnabled('#undo')) await p.click('#undo');
   ok('undo stays in Chinese', (await values(p)).join() === before.join().replace(/=([^,=]+)/g, (all, t: string) => { const i = en.startPrompts.indexOf(t); return i < 0 ? all : `=${zh.startPrompts[i]}`; }));
   for (let i = 0; i < 9; i++) if (await p.isEnabled('#redo')) await p.click('#redo');
-  await p.click('#language');
+  await p.click('#language a:not([aria-current])');
   await p.waitForTimeout(300);
   ok('and back again, nothing changed', (await values(p)).join() === mine.join() && (await lang(p)) === 'en');
   ok('its lettering is back', (await p.evaluate(() => getComputedStyle(document.querySelector('.sheet')).fontFamily)).includes('journal'));
@@ -91,6 +91,11 @@ await Promise.all([[1366, 900], [820, 1180], [390, 844], [320, 568]].map(async (
   const p = await open('zh-TW', '', [w, h]), wide = w >= 700;
   await p.screenshot({ path: `${OUT}zh-${w}-0.png`, fullPage: true });
   ok(`${w} opens an empty page without a warning`, !(await p.isEnabled('#undo')));
+  const bar = await p.evaluate(() => {
+    const at = (q: string) => document.querySelector(q).getBoundingClientRect(), l = at('#language'), t = at('#tagline'), a = at('.actions');
+    return { inside: l.right <= innerWidth && l.left > t.right, apart: l.right <= a.left || l.top >= a.bottom, beside: Math.abs(at('h1').top + at('h1').height / 2 - a.top - a.height / 2) < 24 };
+  });
+  ok(`${w} the languages have their own place ${JSON.stringify(bar)}`, bar.inside && bar.apart && bar.beside);
   // Words in English that are meant to be: names, file types and the link to the English page
   const left = () => p.evaluate(() => {
     const said = [document.body.innerText, ...[...document.querySelectorAll('body *')].flatMap(n => ['aria-label', 'title', 'placeholder'].map(a => n.getAttribute(a) ?? ''))].join('\n');
@@ -105,7 +110,7 @@ await Promise.all([[1366, 900], [820, 1180], [390, 844], [320, 568]].map(async (
   await p.keyboard.press('Escape');
   await p.click('#example');
   await p.waitForTimeout(400);
-  ok(`${w} example ${await p.textContent('#toast span')}`, (await p.inputValue('#centre')) === '自在地生活');
+  ok(`${w} example ${await p.textContent('#toast span')}`, (await p.inputValue('#centre')) === '自在過日子');
   await p.click('#toast button');
   await p.screenshot({ path: `${OUT}zh-${w}-3.png`, fullPage: true });
   if (wide) {
@@ -119,11 +124,11 @@ await Promise.all([[1366, 900], [820, 1180], [390, 844], [320, 568]].map(async (
   await p.screenshot({ path: `${OUT}zh-${w}-5.png` });
   ok(`${w} nothing off the side`, await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await p.click('#back');
-  await p.click('#language');
+  await p.click('#language a:not([aria-current])');
   await p.waitForTimeout(500);
   ok(`${w} an untouched example changes along`, (await p.inputValue('#centre')) === 'Live with ease' && (await p.inputValue('#name-0')) === 'Rest & play');
   await p.fill('#centre', 'My own');
-  await p.click('#language');
+  await p.click('#language a:not([aria-current])');
   await p.waitForTimeout(500);
   ok(`${w} a changed one keeps its words`, (await p.inputValue('#centre')) === 'My own' && (await p.inputValue('#name-0')) === 'Rest & play');
   await p.context().close();
@@ -145,7 +150,7 @@ await Promise.all([[1366, 900], [820, 1180], [390, 844], [320, 568]].map(async (
     }
     if (id === 'md') {
       const text = fs.readFileSync(f, 'utf8');
-      ok('Markdown in Chinese', text.includes('曼陀羅心羅盤') && text.includes('## 領域 1：休息和玩耍') && text.includes('- **讀一本書或雜誌：** 一本小說'));
+      ok('Markdown in Chinese', text.includes('曼陀羅心羅盤') && text.includes('## 方向 1：休息玩樂') && text.includes('- **讀一本書或雜誌：** 讀本小說'));
     }
   }
   await p.context().close();

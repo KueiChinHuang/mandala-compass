@@ -97,9 +97,9 @@ const PALETTES: Palette<Colours>[] = [
     ]),
   },
   oneColour('sage', { en: 'Sage', 'zh-Hant': '鼠尾草' }, '#A3B37C', '#CBD5AE', '#F0F3E5', '#333A22'),
-  oneColour('sky', { en: 'Sky', 'zh-Hant': '天空' }, '#86ACC8', '#B2CCDF', '#E8F1F7', '#203646'),
+  oneColour('sky', { en: 'Sky', 'zh-Hant': '晴空' }, '#86ACC8', '#B2CCDF', '#E8F1F7', '#203646'),
   oneColour('rose', { en: 'Rose', 'zh-Hant': '玫瑰' }, '#D2939C', '#E6BAC0', '#FAECEE', '#512228'),
-  oneColour('stone', { en: 'Stone', 'zh-Hant': '石頭' }, '#B8A68F', '#D5C9B9', '#F4F0EA', '#3D3327'),
+  oneColour('stone', { en: 'Stone', 'zh-Hant': '岩石' }, '#B8A68F', '#D5C9B9', '#F4F0EA', '#3D3327'),
   {
     id: 'paper', name: { en: 'Paper', 'zh-Hant': '白紙' }, row: 'oneColour',
     centre: { light: '#FFFFFF', strong: '#8A8178', text: '#4A443E' },
