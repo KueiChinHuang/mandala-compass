@@ -20,14 +20,14 @@ function paintTheme(): void {
 
 let lettered: string | undefined;
 async function paintLettering(): Promise<void> {
-  const now = store.doc.lettering;
+  const now = store.lettering;
   if (lettered === now) return;
   lettered = now;
   const lettering = letteringOf(now), f = family(lettering);
   root.setProperty('--lettering', f);
   root.setProperty('--extra', `${lettering.extra ?? 0}em`);
   await Promise.allSettled(['400', '600'].map(w => document.fonts.load(`${w} 16px ${f}`)));
-  if (now === store.doc.lettering) store.fit();
+  if (now === store.lettering) store.fit();
 }
 
 export function paint(): void {

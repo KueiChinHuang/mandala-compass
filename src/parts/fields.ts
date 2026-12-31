@@ -1,8 +1,8 @@
 // The spaces people write in.
 import { el } from '../dom.js';
 import { LONGEST } from '../file.js';
-import { BLANK_HINT, CENTRE_PLACEHOLDER, DEFAULT_TITLE, WORD } from '../settings.js';
-import { store, Word } from '../store.js';
+import { words } from '../language.js';
+import { store } from '../store.js';
 import { toast } from './toast-message.js';
 
 export type Field = HTMLTextAreaElement;
@@ -15,7 +15,7 @@ interface Options {
   value: string;
   oneLine?: boolean;
   placeholder: string;
-  set: (words: string) => void;
+  set: (text: string) => void;
 }
 
 const labels = new WeakMap<Field, () => string>();
@@ -28,7 +28,7 @@ function field({ id, of = id, label, value, oneLine = false, placeholder, set }:
     on: {
       input: ({ currentTarget: t }) => {
         if (oneLine && /[\r\n]/.test(t.value)) t.value = t.value.replace(/\s*[\r\n]+\s*/g, ' ');
-        if (t.value.length >= LONGEST) toast('This space is full now, so anything after this point isn’t kept. Another space can hold the rest.', true);
+        if (t.value.length >= LONGEST) toast(words.full, true);
         set(t.value);
         input?.();
         for (const twin of fieldsOf(of)) if (twin !== t) twin.value = t.value;
@@ -45,15 +45,14 @@ function field({ id, of = id, label, value, oneLine = false, placeholder, set }:
 // Every field on the page with these words
 export const fieldsOf = (of: string): NodeListOf<Field> => document.querySelectorAll<Field>(`textarea[data-f="${of}"]`);
 
-export const titleField = (watch: Watch = {}) => field({ id: 'title', label: () => 'Title', value: store.doc.title, oneLine: true, placeholder: DEFAULT_TITLE, set: v => { store.doc.title = v; } }, watch);
-export const centreField = (watch: Watch = {}) => field({ id: 'centre', label: () => 'Centre', value: store.doc.centre, oneLine: true, placeholder: CENTRE_PLACEHOLDER, set: v => { store.doc.centre = v; } }, watch);
+export const titleField = (watch: Watch = {}) => field({ id: 'title', label: () => words.titleLabel, value: store.doc.title, oneLine: true, placeholder: words.title, set: v => { store.doc.title = v; } }, watch);
+export const centreField = (watch: Watch = {}) => field({ id: 'centre', label: () => words.centreLabel, value: store.doc.centre, oneLine: true, placeholder: words.centreHint, set: v => { store.doc.centre = v; } }, watch);
 // The chart shows each name twice: in its area, and beside the centre (the twin)
-export const nameField = (i: number, watch: Watch = {}, twin = '') => field({ id: `name-${i}${twin}`, of: `name-${i}`, label: () => `Name of area ${i + 1}${twin && ', beside the centre'}`, value: store.area(i).name, oneLine: true, placeholder: 'Name this area', set: v => { store.area(i).name = v; } }, watch);
-export const freeField = (i: number, watch: Watch = {}) => field({ id: `free-${i}`, label: () => `Open box, ${store.title(i)}`, value: store.area(i).freeText, placeholder: 'Write anything, or leave it open for your pen', set: v => { store.area(i).freeText = v; } }, watch);
-export const itemField = (i: number, k: number, watch: Watch = {}) => field({ id: `item-${i}-${k}`, label: () => `${store.promptName(k)}, ${store.title(i)}`, value: store.area(i).items[k]!, placeholder: invite(k), set: v => { store.area(i).items[k] = v; } }, watch);
+export const nameField = (i: number, watch: Watch = {}, twin = '') => field({ id: `name-${i}${twin}`, of: `name-${i}`, label: () => words.nameLabel(i + 1, !!twin), value: store.area(i).name, oneLine: true, placeholder: words.nameArea, set: v => { store.area(i).name = v; } }, watch);
+export const freeField = (i: number, watch: Watch = {}) => field({ id: `free-${i}`, label: () => words.openBoxLabel(store.title(i)), value: store.area(i).freeText, placeholder: words.writeAnything, set: v => { store.area(i).freeText = v; } }, watch);
+export const itemField = (i: number, k: number, watch: Watch = {}) => field({ id: `item-${i}-${k}`, label: () => words.itemLabel(store.promptName(k), store.title(i)), value: store.area(i).items[k]!, placeholder: invite(k), set: v => { store.area(i).items[k] = v; } }, watch);
 // On a phone a prompt stands in a list of its own, so it has no area
-export const promptField = (i: number | null, k: number, watch: Watch = {}) => field({ id: `prompt-${i}-${k}`, of: `prompt-${k}`, label: () => `${Word} ${k + 1}, the same in every area`, value: store.prompt(k), oneLine: true, placeholder: WORD.add, set: v => { store.doc.prompts[k] = v; } }, watch);
+export const promptField = (i: number | null, k: number, watch: Watch = {}) => field({ id: `prompt-${i}-${k}`, of: `prompt-${k}`, label: () => words.promptLabel(k + 1), value: store.prompt(k), oneLine: true, placeholder: words.addPrompt, set: v => { store.doc.prompts[k] = v; } }, watch);
 
 // What an empty cell says
-export const PLAIN = 'Write here';
-export const invite = (k: number): string => (!store.prompt(k).trim() ? BLANK_HINT : store.wide ? PLAIN : `${PLAIN}, or leave it open`);
+export const invite = (k: number): string => (!store.prompt(k).trim() ? words.blankHint : store.wide ? words.writeHere : words.writeOrLeave);

@@ -1,5 +1,6 @@
 // <mandala-chart>: the full chart, for computers and tablets, or one of its areas larger.
 import { $, el, grow, the, tint } from '../dom.js';
+import { words } from '../language.js';
 import { PLACES } from '../settings.js';
 import { store } from '../store.js';
 import { credit, steps } from './controls.js';
@@ -26,7 +27,7 @@ export class MandalaChart extends Part {
     const { open } = store, sheet = el('div', { className: 'sheet' });
     if (open === null) sheet.append(tint(el('div', { className: 'cell title' }, titleField(this.picks(null))), 'centre'), this.whole(), credit());
     else sheet.append(el('div', { className: 'chart one' }, this.block(open, true)));
-    this.replaceChildren(...(open === null ? [] : [steps(open, `Area ${open + 1} of 8`, 'Whole chart')]), el('div', { className: 'frame' }, sheet));
+    this.replaceChildren(...(open === null ? [] : [steps(open, words.areaOf8(open + 1), words.wholeChart)]), el('div', { className: 'frame' }, sheet));
     this.mark();
     this.fitAll();
   }
@@ -38,14 +39,14 @@ export class MandalaChart extends Part {
       middle[p] = tint(el('div', { className: 'cell name', data: { kind: 'area', at: i } }, nameField(i, this.picks(i), '-twin'), grip(i, null, '-twin')), i);
       blocks[p] = this.block(i, i === first);
     });
-    blocks[4] = el('div', { className: 'block', role: 'group', 'aria-label': 'Centre' }, ...middle);
+    blocks[4] = el('div', { className: 'block', role: 'group', 'aria-label': words.centreLabel }, ...middle);
     return el('div', { className: 'chart' }, ...blocks);
   }
   private block(i: number, tabbable: boolean): HTMLElement { // tabbable: the Tab key visits the shared titles here, and so only once
     const { free } = store.area(i);
     const name = el('div', { className: 'cell name' }, nameField(i, this.picks(i)));
     if (store.open === null) name.append(
-      el('button', { type: 'button', id: `grow-${i}`, className: 'grip grow', title: 'Zoom in', 'aria-label': `Zoom in on ${store.title(i)}`, on: { click: () => store.go(i) } }, grow()),
+      el('button', { type: 'button', id: `grow-${i}`, className: 'grip grow', title: words.zoomIn, 'aria-label': words.zoomInOn(store.title(i)), on: { click: () => store.go(i) } }, grow()),
       grip(i, null));
     const block = tint(el('div', { className: `block${free ? ' free' : ''}`, role: 'group', 'aria-label': store.title(i), data: { kind: 'area', at: i } }), i);
     if (free) { block.append(name, el('div', { className: 'cell' }, freeField(i, this.picks(i)))); return block; }
@@ -57,7 +58,7 @@ export class MandalaChart extends Part {
   }
   private nameAreas(): void { // for screen readers, in the person's own words
     for (const b of this.querySelectorAll('.block[data-kind]')) b.setAttribute('aria-label', store.title(Number((b as HTMLElement).dataset.at)));
-    for (const b of this.querySelectorAll('.grow')) b.setAttribute('aria-label', `Open ${store.title(Number(b.id.slice(5)))} larger`);
+    for (const b of this.querySelectorAll('.grow')) b.setAttribute('aria-label', words.zoomInOn(store.title(Number(b.id.slice(5)))));
   }
   private cell(i: number, k: number, tabbable: boolean): HTMLElement {
     const prompt = promptField(i, k, {
@@ -108,7 +109,7 @@ export class MandalaChart extends Part {
     this.unshare();
     for (const c of this.querySelectorAll(`[data-kind="prompt"][data-at="${k}"]`)) c.classList.add('shared');
     if (store.open === null) return; // the colour shows it on the chart; with one area open, the others are out of sight
-    $(`prompt-${i}-${k}`)?.parentElement?.append(el('div', { className: 'tip', textContent: 'Changes in every area' }));
+    $(`prompt-${i}-${k}`)?.parentElement?.append(el('div', { className: 'tip', textContent: words.changesEverywhere }));
     this.placeNote();
   }
   private unshare(): void {
@@ -120,11 +121,11 @@ export class MandalaChart extends Part {
   private placeNote(): void {
     const note = this.querySelector<HTMLElement>('.tip'), cell = note?.parentElement, head = cell && promptIn(cell);
     if (!note || !cell || !head) return;
-    const words = wordsIn(cell), style = getComputedStyle(head);
+    const text = wordsIn(cell), style = getComputedStyle(head);
     const w = note.offsetWidth, h = note.offsetHeight, side = parseFloat(style.paddingLeft);
     const oneLine = textHeight(head) < parseFloat(style.lineHeight) * 1.5;
     const beside = oneLine && side + textWidth(head) + 10 + w + side <= cell.clientWidth;
-    const top = beside ? (head.offsetHeight - h) / 2 : (words.value ? words.offsetTop + parseFloat(getComputedStyle(words).paddingTop) + textHeight(words) : head.offsetHeight) + 4;
+    const top = beside ? (head.offsetHeight - h) / 2 : (text.value ? text.offsetTop + parseFloat(getComputedStyle(text).paddingTop) + textHeight(text) : head.offsetHeight) + 4;
     const room = beside || (side + w + 3 <= cell.clientWidth && top + h + 3 <= cell.clientHeight && (top + h <= cell.clientHeight - HANDLE || side + w <= cell.clientWidth - HANDLE));
     const flip = style.direction === 'rtl'; // right-to-left titles start at the other side
     note.style.top = `${top}px`;

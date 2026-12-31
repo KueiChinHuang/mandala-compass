@@ -10,6 +10,7 @@ A gentle sheet to fill in, for a life, a year or a single project. Put a word or
 
 - Write in the sheet, and move areas and small titles around.
 - Choose colours and lettering that feel like you.
+- Use it in English or [Traditional Chinese](https://kueichinhuang.github.io/mandala-compass/?lang=zh-Hant), and switch without losing a word.
 - Download it as a PDF, an image, a drawing or plain text, or as a PDF with extra room for your pen.
 - Save your page as a JSON file, and open it again whenever you'd like to come back.
 
@@ -44,8 +45,8 @@ To run only some of them, add their names: `npm test -- full pen`. The main step
 
 ## What is where
 
-- `src/`: the scripts, in TypeScript. Names and words are in `settings.ts`, colours in `themes.ts` and lettering in `letterings.ts`. Each part of the page, such as the chart or the Download menu, is a web component in `src/parts/`.
-- `site/`: everything else on the page: its words, styles, fonts, libraries, and the example in `example.json`.
+- `src/`: the scripts, in TypeScript. The words of each language are in `words/`, colours in `themes.ts` and lettering in `letterings.ts`. Each part of the page, such as the chart or the Download menu, is a web component in `src/parts/`.
+- `site/`: everything else on the page: its English words, styles, fonts, libraries, and the example in each language.
 - `tests/`: the tests.
 - `tools/`: how the page is built, and how the font files and icons were made.
 - `docs/`: tutorials that explain the code. [Reading the Python font tools](docs/python-font-tools.md) and [From a push to the live page: GitHub Actions](docs/github-actions.md) both start from zero.

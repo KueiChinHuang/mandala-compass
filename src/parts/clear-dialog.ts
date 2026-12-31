@@ -1,11 +1,10 @@
 // <clear-dialog>: lets people choose what to clear. An untouched example gives the first page back without asking.
 import { blank, CLEAR, write, type Clearing } from '../file.js';
-import { WORD } from '../settings.js';
+import { words } from '../language.js';
 import { store } from '../store.js';
 import { Part } from './part.js';
 import { toast } from './toast-message.js';
 
-const CLEARED: Record<Clearing, string> = { actions: 'The actions are cleared.', prompts: `The ${WORD.many} are cleared.`, everything: 'Everything is open now.' };
 const isClearing = (what: string): what is Clearing => what in CLEAR;
 
 export class ClearDialog extends Part {
@@ -24,7 +23,7 @@ export class ClearDialog extends Part {
       const next = blank();
       store.markSaved(write(next));
       store.replace(next);
-      toast('A fresh page, ready for your own words.');
+      toast(words.freshPage);
       return;
     }
     this.dialog.showModal();
@@ -33,9 +32,9 @@ export class ClearDialog extends Part {
   }
   private clear(what: Clearing): void {
     const next = CLEAR[what](store.doc);
-    if (write(next) === store.text) { toast('There was nothing to clear there. Your page is just as it was.'); return; }
+    if (write(next) === store.text) { toast(words.nothingToClear); return; }
     store.replace(next, what === 'everything');
-    toast(`${CLEARED[what]} Undo brings your words back.`);
+    toast(words.cleared[what]);
   }
 }
 customElements.define('clear-dialog', ClearDialog);

@@ -16,7 +16,7 @@ const change = (from: RegExp, to: string): void => {
 };
 change(/<!--[^>]*-->\n<meta http-equiv="Content-Security-Policy"[^>]*>\n/, '');
 change(/<title>(.*)<\/title>/, '<title>$1 (draft)</title>\n<meta name="claude:search" content="A draft of Mandala Compass, a 9 by 9 mandala sheet to fill in, for trying a change before it goes live.">');
-change(/<script type="module" src="app.js">/, '<script type="module" src="claude-downloads.js"></script>\n$&');
+change(/<script type="module" src="app.js"[^>]*>/, '<script type="module" src="claude-downloads.js"></script>\n$&');
 fs.writeFileSync(index, html);
 
 const script = fs.readFileSync(path.join(import.meta.dirname, 'claude-downloads.ts'), 'utf8');

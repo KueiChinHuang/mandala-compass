@@ -1,5 +1,6 @@
 // The dots that move an area, or a small title: by dragging, with the arrow keys, or with the buttons they open.
 import { $, dots, el, tint } from '../dom.js';
+import { words } from '../language.js';
 import { closePanel, isOpen, openPanel } from '../popover.js';
 import { store } from '../store.js';
 
@@ -16,10 +17,9 @@ let dragged = false; // the click that ends a drag doesn't open the buttons
 
 export function grip(area: number | null, item: number | null, twin = ''): HTMLButtonElement {
   const m: Moving = { area, item, twin };
-  const what = item === null ? nameOf(m) : `${nameOf(m)} in every area`;
   return el('button', {
-    type: 'button', className: 'grip', id: gripId(m), title: item === null ? 'Drag to move, or click to choose' : 'Drag to move in every area, or click to choose',
-    'aria-label': `Move ${what}. Drag, use the arrow keys, or select it to choose.`,
+    type: 'button', className: 'grip', id: gripId(m), title: item === null ? words.dragArea : words.dragPrompt,
+    'aria-label': words.gripLabel(nameOf(m), item !== null),
     on: {
       keydown: e => {
         const by = ({ ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 } as Record<string, number>)[e.key];
@@ -47,14 +47,14 @@ function openMoves(b: HTMLElement, m: Moving, want = 0): void { // want: the but
     const other = movedBy(m, by);
     if (at + by < 0 || at + by > 7) return null;
     const arrow = el('span', { 'aria-hidden': 'true', textContent: by < 0 ? '←' : '→' }), name = el('span', { textContent: nameOf(other) });
-    return el('button', { type: 'button', id: `pop-${by}`, 'aria-label': `Trade places with ${nameOf(other)}`, on: { click: () => {
+    return el('button', { type: 'button', id: `pop-${by}`, 'aria-label': words.tradeWithName(nameOf(other)), on: { click: () => {
       move(m, by);
       const dots = $(gripId(other));
       if (dots) openMoves(dots, other, by);
     } } }, ...(by < 0 ? [arrow, name] : [name, arrow]));
   };
-  const box = el('div', { className: 'pop moving', role: 'group', 'aria-label': `Move ${nameOf(m)}` },
-    el('span', { textContent: m.item === null ? 'Trade places with' : 'Trade places in every area with' }), button(-1), button(1));
+  const box = el('div', { className: 'pop moving', role: 'group', 'aria-label': words.move(nameOf(m)) },
+    el('span', { textContent: m.item === null ? words.tradeWith : words.tradeEverywhereWith }), button(-1), button(1));
   const sheet = b.closest<HTMLElement>('.sheet')!;
   sheet.append(box);
   const g = b.getBoundingClientRect(), s = sheet.getBoundingClientRect();

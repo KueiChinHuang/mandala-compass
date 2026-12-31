@@ -1,6 +1,7 @@
 // Makes long text a little smaller, so it fits its cell on the full chart.
 import { el } from '../dom.js';
-import { PLAIN, type Field } from './fields.js';
+import { words } from '../language.js';
+import type { Field } from './fields.js';
 
 const SMALLEST = 9, SMALLEST_HINT = 11; // pixels
 const WHOLE = 0.8; // how much smaller a text may get only to keep a long word in one piece
@@ -45,18 +46,18 @@ export const wordsIn = (cell: Element): Field => cell.querySelector<Field>('text
 export function fit(t: Field): void {
   const cell = t.closest<HTMLElement>('.cell');
   if (!cell) return;
-  const head = promptIn(cell), words = wordsIn(cell);
+  const head = promptIn(cell), field = wordsIn(cell);
   const middle = cell.matches('.name, .centre, .title');
   const over = (): boolean => {
     if (middle) return textHeight(t) > cell.clientHeight - 4;
     if (head) { head.style.height = '0'; head.style.height = `${Math.min(head.scrollHeight, cell.clientHeight * 0.6)}px`; }
-    return words.scrollHeight > words.clientHeight + 1 || (!!head && head.scrollHeight > head.clientHeight + 1);
+    return field.scrollHeight > field.clientHeight + 1 || (!!head && head.scrollHeight > head.clientHeight + 1);
   };
   cell.style.removeProperty('--fs');
-  const hint = middle || words.value ? '' : words.dataset.hint ?? words.placeholder;
-  delete words.dataset.hint;
-  if (hint) words.placeholder = ''; // it is only seen for a moment, so it never makes the words around it smaller
-  const base = px(getComputedStyle(words).fontSize), written = middle ? t : words;
+  const hint = middle || field.value ? '' : field.dataset.hint ?? field.placeholder;
+  delete field.dataset.hint;
+  if (hint) field.placeholder = ''; // it is only seen for a moment, so it never makes the words around it smaller
+  const base = px(getComputedStyle(field).fontSize), written = middle ? t : field;
   let size = base;
   const resize = (to: number) => { size = to; cell.style.setProperty('--fs', `${to}px`); };
   while (over() && size > SMALLEST) resize(Math.max(SMALLEST, size - 0.5));
@@ -65,12 +66,12 @@ export function fit(t: Field): void {
   if (wordBreaks(written)) resize(fits); // a word this long is cut anyway, so it doesn't make the rest small
   written.classList.toggle('long', over()); // still more than fits: it scrolls, and shows that it does
   if (hint) { // the hint alone gets smaller instead
-    words.placeholder = hint;
-    words.style.removeProperty('--hint');
+    field.placeholder = hint;
+    field.style.removeProperty('--hint');
     let h = size;
-    while (h > SMALLEST_HINT && over()) { h = Math.max(SMALLEST_HINT, h - 0.5); words.style.setProperty('--hint', `${h}px`); }
-    if (hint !== PLAIN && (cell.clientWidth < NARROW || over())) { // too small a cell to read it in: it opens under the cell instead
-      words.dataset.hint = hint; words.placeholder = PLAIN; words.style.removeProperty('--hint');
+    while (h > SMALLEST_HINT && over()) { h = Math.max(SMALLEST_HINT, h - 0.5); field.style.setProperty('--hint', `${h}px`); }
+    if (hint !== words.writeHere && (cell.clientWidth < NARROW || over())) { // too small a cell to read it in: it opens under the cell instead
+      field.dataset.hint = hint; field.placeholder = words.writeHere; field.style.removeProperty('--hint');
     }
   }
   if (middle) t.style.paddingTop = `${Math.max(2, Math.floor((cell.clientHeight - textHeight(t)) / 2))}px`;

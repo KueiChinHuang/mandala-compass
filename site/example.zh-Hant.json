@@ -1,0 +1,140 @@
+{
+  "app": "mandala-worksheet",
+  "version": 6,
+  "theme": "earthy",
+  "lettering": "clean",
+  "title": "範例：自在的一年",
+  "centre": "自在地生活",
+  "prompts": [
+    "上一門課或工作坊",
+    "讀一本書或雜誌",
+    "看一部電影或影集",
+    "聽一個 Podcast 節目",
+    "認識一個新朋友",
+    "和朋友參加讀書會",
+    "做一件好玩的事",
+    ""
+  ],
+  "areas": [
+    {
+      "name": "休息和玩耍",
+      "free": false,
+      "freeText": "",
+      "items": [
+        "",
+        "一本小說，只為了開心",
+        "窩在毯子裡看《葬送的芙莉蓮》",
+        "睡前聽 Nothing Much Happens",
+        "邀一個新朋友來玩桌遊",
+        "邊喝湯邊聊《不完美的禮物》",
+        "在廚房裡亂跳一場舞",
+        "每天留意一個讓人開心的瞬間"
+      ]
+    },
+    {
+      "name": "我愛的人",
+      "free": false,
+      "freeText": "",
+      "items": [
+        "",
+        "Adam Grant 的《Vibe》",
+        "和朋友一起看《小太陽的願望》",
+        "聽 The Curiosity Shop，再一起聊聊",
+        "記住一位鄰居的名字，下次再打招呼",
+        "《非暴力溝通》，一次讀一章",
+        "一起煮晚餐，燒焦了也沒關係",
+        "傳訊息給一個想念的朋友"
+      ]
+    },
+    {
+      "name": "身體和律動",
+      "free": false,
+      "freeText": "",
+      "items": [
+        "繼續去我最喜歡的教室上身心舞蹈課",
+        "《Valley of Giants》，一次讀一個故事",
+        "The Dawn Wall",
+        "去攀岩的路上聽 For the Love of Climbing",
+        "在身心舞蹈課和一個新朋友聊聊，之後保持聯絡",
+        "和朋友去戶外攀岩一整天",
+        "像火、風、水、土一樣跳舞",
+        "摸摸岩石，呼吸，感覺像回到家"
+      ]
+    },
+    {
+      "name": "好奇心",
+      "free": false,
+      "freeText": "",
+      "items": [
+        "一堂語言課，單純因為喜歡",
+        "一本傳記，寫一個充滿好奇的人",
+        "《我的章魚老師》",
+        "聽一集 People I (Mostly) Admire",
+        "找一個語言交換夥伴，一直聊下去",
+        "",
+        "學會一首外語歌",
+        "花五分鐘，查一件我好奇的事"
+      ]
+    },
+    {
+      "name": "有意義的工作",
+      "free": false,
+      "freeText": "",
+      "items": [
+        "短期課程 Red Teaming LLM Applications",
+        "《Not with a Bug, But with a Sticker》",
+        "《編碼偏見》",
+        "聽一集 Darknet Diaries",
+        "在 OWASP 聚會認識一個人，保持聯絡",
+        "《The Developer’s Playbook for Large Language Model Security》",
+        "試著騙過 AI 密碼遊戲 Gandalf",
+        "學一個 AI 安全的新詞"
+      ]
+    },
+    {
+      "name": "回饋",
+      "free": false,
+      "freeText": "",
+      "items": [
+        "",
+        "《編織聖草》",
+        "《永不妥協》",
+        "聽 Kind World 的一個小故事",
+        "認識一位一起當志工的夥伴，交換電話",
+        "",
+        "留一張溫暖的字條給陌生人",
+        "有力氣的時候，付出一小時"
+      ]
+    },
+    {
+      "name": "家",
+      "free": false,
+      "freeText": "",
+      "items": [
+        "學會幫植物換盆",
+        "從圖書館借一本 Real Simple 雜誌",
+        "在沙發上看《靈魂急轉彎》",
+        "邊整理邊聽一集 Clutterbug",
+        "和新鄰居交換植物枝條，分享它們長得如何",
+        "",
+        "換個方式布置一個角落，看看感覺如何",
+        "布置一個舒服的小角落，坐下來"
+      ]
+    },
+    {
+      "name": "留給驚喜",
+      "free": true,
+      "freeText": "刻意留白。\n\n也許會有意想不到的美好出現，那是我沒辦法計畫的。",
+      "items": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    }
+  ]
+}

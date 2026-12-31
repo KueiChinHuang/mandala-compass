@@ -1,5 +1,6 @@
 // The JSON file: what it looks like, and careful reading of one.
-import { DEFAULT_TITLE, WORD, START_CENTRE, START_PROMPTS } from './settings.js';
+import { LANGUAGES, words } from './language.js';
+import { START_CENTRE } from './settings.js';
 import { DEFAULT_LETTERING, letteringOf } from './letterings.js';
 import { DEFAULT_THEME, themeOf } from './themes.js';
 
@@ -28,7 +29,7 @@ export const blank = (): Sheet => ({
   lettering: DEFAULT_LETTERING,
   title: '',
   centre: START_CENTRE,
-  prompts: [...START_PROMPTS],
+  prompts: [...words.startPrompts],
   areas: Array.from({ length: 8 }, () => ({ name: '', free: false, freeText: '', items: Array<string>(8).fill('') })),
 });
 // The sheet with some of its words taken away. The colours and the lettering always stay.
@@ -42,8 +43,13 @@ export const CLEAR: Record<Clearing, (doc: Sheet) => Sheet> = {
 };
 // Whether there is anything of the person's own in it. The starting prompts and the style are not.
 export const hasWords = (doc: Sheet): boolean => !!(doc.title.trim() || (doc.centre !== START_CENTRE && doc.centre.trim())
-  || doc.prompts.some((t, i) => t.trim() && t !== START_PROMPTS[i])
+  || doc.prompts.some((t, i) => t.trim() && !LANGUAGES.some(l => l.words.startPrompts[i] === t))
   || doc.areas.some(a => a.name.trim() || a.freeText.trim() || a.items.some(t => t.trim())));
+// The same sheet after a change of language. Only the starting prompts change with it, wherever they were moved to.
+export const translated = (doc: Sheet): Sheet => ({ ...doc, prompts: doc.prompts.map(t => {
+  const from = t && LANGUAGES.find(l => l.words.startPrompts.includes(t));
+  return from ? words.startPrompts[from.words.startPrompts.indexOf(t)]! : t;
+}) });
 export const write = (doc: Sheet): string => JSON.stringify({ app: APP, version: VERSION, theme: doc.theme, lettering: doc.lettering, title: doc.title, centre: doc.centre, prompts: doc.prompts, areas: doc.areas }, null, 2);
 
 // The name of a downloaded file: the title and the person's own date and time, like "My Mandala 2026-12-28 17.49.pdf".
@@ -64,7 +70,7 @@ export function fileName(title: string, ext: string, more = '', now = new Date()
   }
   const two = (n: number) => String(n).padStart(2, '0');
   const when = `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())} ${two(now.getHours())}.${two(now.getMinutes())}`; // no colon: Windows refuses it
-  return `${name.trim() || DEFAULT_TITLE} ${when}${more}.${ext}`;
+  return `${name.trim() || words.title} ${when}${more}.${ext}`;
 }
 
 // The whole chart as Markdown that makes sense on its own, for giving to an AI or keeping as notes.
@@ -74,21 +80,22 @@ export function markdown(doc: Sheet): string {
   const safe = (t: string) => t.replace(/(\u{1F3F4}[\u{E0030}-\u{E0039}\u{E0061}-\u{E007A}]{3,6}\u{E007F})|[\u{E0000}-\u{E007F}]/gu, '$1')
     .replace(/\r\n?/g, '\n').replace(/[\\*`<[\]]/g, '\\$&').replace(/^(\s*)#/gm, '$1\\#').trim();
   const line = (t: string) => safe(t).replace(/\s*\n\s*/g, ' ');
-  const out = [`# ${line(doc.title) || DEFAULT_TITLE}`,
-    `This is a mandala compass: one word or idea in the centre, 8 areas around it, and the same 8 ${WORD.many} in every area with my own actions under them. Anything left open is open on purpose.`,
-    `**In the centre:** ${line(doc.centre) || 'left open'}`];
+  const { notes } = words;
+  const out = [`# ${line(doc.title) || words.title}`,
+    notes.about,
+    `**${notes.centre}** ${line(doc.centre) || notes.centreOpen}`];
   doc.areas.forEach((a, i) => {
-    out.push(`## Area ${i + 1}: ${line(a.name) || 'no name yet'}`);
-    if (a.free) { out.push(safe(a.freeText) || 'Left open.'); return; }
+    out.push(`## ${notes.area(i + 1, line(a.name))}`);
+    if (a.free) { out.push(safe(a.freeText) || notes.open); return; }
     const list: string[] = [], open: string[] = [];
     a.items.forEach((t, k) => {
       const head = line(doc.prompts[k]!), text = safe(t).replace(/\n/g, '\n  ');
-      if (text) list.push(head ? `- **${head}${/[?!:.…？！：。]$/.test(head) ? '' : ':'}** ${text}` : `- ${text}`);
+      if (text) list.push(head ? `- **${head}${/[?!:.…？！：。]$/.test(head) ? '' : notes.colon}** ${text}` : `- ${text}`);
       else if (head) open.push(`- ${head}`);
     });
     if (list.length) out.push(list.join('\n'));
-    if (open.length) out.push(`Left open:\n\n${open.join('\n')}`);
-    else if (!list.length) out.push('Left open.');
+    if (open.length) out.push(`${notes.openList}\n\n${open.join('\n')}`);
+    else if (!list.length) out.push(notes.open);
   });
   return out.join('\n\n') + '\n';
 }
@@ -96,9 +103,9 @@ export function markdown(doc: Sheet): string {
 // Returns a clean document, or throws an Error whose message is meant for the person.
 export function read(text: string): Sheet {
   let d; // anything at all, until it is checked below
-  try { d = JSON.parse(text.replace(/^\uFEFF/, '')); } catch { throw new Error('This file won’t open here. It may not be a JSON file, or part of it may be missing.'); }
-  if (!d || typeof d !== 'object' || d.app !== APP) throw new Error('This file seems to come from somewhere else. Please choose a JSON file you downloaded here.');
-  if (Number.isInteger(d.version) && d.version > VERSION) throw new Error('This file comes from a newer version of this page. To open it, reload the page and try again. Reloading clears what’s here, so download it first if you want to keep it.');
+  try { d = JSON.parse(text.replace(/^\uFEFF/, '')); } catch { throw new Error(words.notJSON); }
+  if (!d || typeof d !== 'object' || d.app !== APP) throw new Error(words.notOurs);
+  if (Number.isInteger(d.version) && d.version > VERSION) throw new Error(words.tooNew);
   const str = (v: unknown): v is string => typeof v === 'string' && v.length <= LONGEST;
   const eight = (v: unknown): v is string[] => Array.isArray(v) && v.length === 8 && v.every(str);
   if (d.version < 6) d.lettering = DEFAULT_LETTERING; // letterings came with version 6
@@ -108,6 +115,6 @@ export function read(text: string): Sheet {
   // versions 1 to 3 also kept a colour for each area; it is left out, because colours belong to places
   const good = Number.isInteger(d.version) && d.version >= 1 && str(d.theme) && str(d.lettering) && str(d.title) && eight(d.prompts) && str(d.centre) && Array.isArray(d.areas) && d.areas.length === 8 && d.areas.every((a: Partial<Area> | null) =>
     a && str(a.name) && typeof a.free === 'boolean' && str(a.freeText) && eight(a.items));
-  if (!good) throw new Error('Part of this file seems to be missing, so it won’t open here. If you have an earlier copy, please try that one.');
+  if (!good) throw new Error(words.incomplete);
   return { theme: themeOf(d.theme).id, lettering: letteringOf(d.lettering).id, title: d.title, centre: d.centre, prompts: [...d.prompts], areas: d.areas.map((a: Area) => ({ name: a.name, free: a.free, freeText: a.freeText, items: [...a.items] })) };
 }

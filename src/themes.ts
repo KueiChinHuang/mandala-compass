@@ -11,12 +11,14 @@
 // and larger, so the eye finds them first, then the actions.
 // Keep text at a contrast of 4.5 or more on the strong colour; tests/themes.ts checks it.
 
+import type { Code } from './language.js';
+
 interface Colours { strong: string; light: string; text: string; edge?: string; mark?: string }
 export interface Tones extends Colours { name: string; action: string; prompt: string }
 interface Palette<C> {
   id: string;
-  name: string;
-  row: string; // the heading it stands under in the Style menu
+  name: Record<Code, string>;
+  row: 'manyColours' | 'oneColour'; // the heading it stands under in the Style menu
   centre: C;
   areas: C[];
 }
@@ -24,8 +26,8 @@ export type Theme = Palette<Tones>;
 
 const areas = (rows: [strong: string, light: string, text: string][]): Colours[] => rows.map(([strong, light, text]) => ({ strong, light, text }));
 // One colour at three depths: centre, areas, cells
-const oneColour = (id: string, name: string, centre: string, strong: string, light: string, text: string): Palette<Colours> => ({
-  id, name, row: 'One colour',
+const oneColour = (id: string, name: Record<Code, string>, centre: string, strong: string, light: string, text: string): Palette<Colours> => ({
+  id, name, row: 'oneColour',
   centre: { light: centre, strong: centre, text },
   areas: Array(8).fill({ strong, light, text }),
 });
@@ -53,7 +55,7 @@ const withTones = (c: Colours): Tones => ({
 
 const PALETTES: Palette<Colours>[] = [
   {
-    id: 'earthy', name: 'Earthy', row: 'Many colours',
+    id: 'earthy', name: { en: 'Earthy', 'zh-Hant': '大地' }, row: 'manyColours',
     centre: { light: '#FBF6EF', strong: '#D3C0AE', text: '#6B4F3D' },
     areas: areas([
       ['#CBD5AE', '#F0F3E5', '#4F5A2E'], // sage
@@ -67,7 +69,7 @@ const PALETTES: Palette<Colours>[] = [
     ]),
   },
   {
-    id: 'sea', name: 'Sea', row: 'Many colours',
+    id: 'sea', name: { en: 'Sea', 'zh-Hant': '海洋' }, row: 'manyColours',
     centre: { light: '#F5F9FA', strong: '#A9C0C8', text: '#34535E' },
     areas: areas([
       ['#BFD9D2', '#EEF5F3', '#31534A'],
@@ -81,7 +83,7 @@ const PALETTES: Palette<Colours>[] = [
     ]),
   },
   {
-    id: 'blossom', name: 'Blossom', row: 'Many colours',
+    id: 'blossom', name: { en: 'Blossom', 'zh-Hant': '花開' }, row: 'manyColours',
     centre: { light: '#FDF6F5', strong: '#DDBDB9', text: '#6F4244' },
     areas: areas([
       ['#F0C6CB', '#FBF0F1', '#7D333C'],
@@ -94,12 +96,12 @@ const PALETTES: Palette<Colours>[] = [
       ['#E6CFC6', '#F8F2F0', '#6E4230'],
     ]),
   },
-  oneColour('sage', 'Sage', '#A3B37C', '#CBD5AE', '#F0F3E5', '#333A22'),
-  oneColour('sky', 'Sky', '#86ACC8', '#B2CCDF', '#E8F1F7', '#203646'),
-  oneColour('rose', 'Rose', '#D2939C', '#E6BAC0', '#FAECEE', '#512228'),
-  oneColour('stone', 'Stone', '#B8A68F', '#D5C9B9', '#F4F0EA', '#3D3327'),
+  oneColour('sage', { en: 'Sage', 'zh-Hant': '鼠尾草' }, '#A3B37C', '#CBD5AE', '#F0F3E5', '#333A22'),
+  oneColour('sky', { en: 'Sky', 'zh-Hant': '天空' }, '#86ACC8', '#B2CCDF', '#E8F1F7', '#203646'),
+  oneColour('rose', { en: 'Rose', 'zh-Hant': '玫瑰' }, '#D2939C', '#E6BAC0', '#FAECEE', '#512228'),
+  oneColour('stone', { en: 'Stone', 'zh-Hant': '石頭' }, '#B8A68F', '#D5C9B9', '#F4F0EA', '#3D3327'),
   {
-    id: 'paper', name: 'Paper', row: 'One colour',
+    id: 'paper', name: { en: 'Paper', 'zh-Hant': '白紙' }, row: 'oneColour',
     centre: { light: '#FFFFFF', strong: '#8A8178', text: '#4A443E' },
     areas: Array(8).fill({ strong: '#FFFFFF', light: '#FFFFFF', text: '#4A443E', edge: '#B8B0A6', mark: '#E8E3DC' }),
   },
