@@ -87,6 +87,22 @@ const values = (p: Page) => p.evaluate(() => [...document.querySelectorAll('text
   await p.context().close();
 }
 
+// ---------- The film at the bottom ----------
+{
+  const p = await open('en-US'), asked: string[] = [];
+  p.on('request', r => { if (r.url().includes('/film/')) asked.push(r.url().split('/').pop()!); });
+  const film = () => p.evaluate(() => { const v = document.querySelector<HTMLVideoElement>('#film')!; return { src: v.src.split('/').pop(), poster: v.poster.split('/').pop(), paused: v.paused, error: v.error?.message, loaded: v.readyState }; });
+  const first = await film();
+  ok(`the English film waits ${JSON.stringify(first)}`, first.src === 'en.mp4' && first.poster === 'en.jpg' && first.paused && first.loaded === 0);
+  await p.click('#language a:not([aria-current])');
+  await p.waitForTimeout(500);
+  const next = await film();
+  ok(`the Chinese film ${JSON.stringify(next)}`, next.src === 'zh-Hant.mp4' && next.poster === 'zh-Hant.jpg');
+  ok(`only its picture is fetched ${asked}`, asked.join() === 'zh-Hant.jpg');
+  for (const f of ['en', 'zh-Hant']) ok(`${f} is there`, ['mp4', 'jpg'].every(e => fs.existsSync(`${SITE}film/${f}.${e}`)));
+  await p.context().close();
+}
+
 // ---------- Everything in Chinese ----------
 await Promise.all([[1366, 900], [820, 1180], [390, 844], [320, 568]].map(async ([w, h]) => {
   const p = await open('zh-TW', '', [w, h]), wide = w >= 700;

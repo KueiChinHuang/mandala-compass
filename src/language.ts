@@ -10,11 +10,12 @@ export interface Language {
   words: Words;
   page?: Record<string, string>; // the words of index.html, which is in English itself
   example: string;
+  film: string; // the short film at the bottom of the page, and with .jpg the picture before it plays
   letterings: boolean; // whether people can choose the lettering: the fonts have no Chinese characters
 }
 export const LANGUAGES: Language[] = [
-  { code: 'en', suits: /^en\b/i, words: en, example: 'example.json', letterings: true },
-  { code: 'zh-Hant', suits: /^zh-(Hant|TW|HK|MO)\b/i, words: zhHant.words, page: zhHant.page, example: 'example.zh-Hant.json', letterings: false },
+  { code: 'en', suits: /^en\b/i, words: en, example: 'example.json', film: 'film/en', letterings: true },
+  { code: 'zh-Hant', suits: /^zh-(Hant|TW|HK|MO)\b/i, words: zhHant.words, page: zhHant.page, example: 'example.zh-Hant.json', film: 'film/zh-Hant', letterings: false },
 ];
 
 // The link decides, as in ?lang=zh-Hant. Without one, the first language of the browser that is here.
@@ -40,8 +41,10 @@ const marked = (text: string): Node[] => text.split(/(\*\*.+?\*\*|\{.+?\})/).map
 });
 
 export function showWords(): void {
-  const { code, page } = language;
+  const { code, page, film } = language, player = document.querySelector<HTMLVideoElement>('#film')!;
   document.documentElement.lang = code;
+  player.poster = `${film}.jpg`;
+  player.src = `${film}.mp4`; // this also stops a film that is playing in the other language
   for (const { n, inside, attributes } of all) {
     const { words: key } = n.dataset;
     if (key) n.replaceChildren(...(page ? marked(page[key]!) : inside));

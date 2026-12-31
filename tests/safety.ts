@@ -152,7 +152,7 @@ const html = fs.readFileSync(SITE + 'index.html', 'utf8');
 ok(
   'the rules for the browser are the strict ones',
   html.includes(
-    `content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'"`,
+    `content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; media-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'"`,
   ),
 );
 // Every script the page starts with is named in index.html, and none that waits until it is needed

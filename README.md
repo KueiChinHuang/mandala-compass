@@ -46,7 +46,7 @@ To run only some of them, add their names: `npm test -- full pen`. The main step
 ## What is where
 
 - `src/`: the scripts, in TypeScript. The words of each language are in `words/`, colours in `themes.ts` and lettering in `letterings.ts`. Each part of the page, such as the chart or the Download menu, is a web component in `src/parts/`.
-- `site/`: everything else on the page: its English words, styles, fonts, libraries, and the example in each language.
+- `site/`: everything else on the page: its English words, styles, fonts, libraries, and the example and short film in each language.
 - `tests/`: the tests.
 - `tools/`: how the page is built, and how the font files and icons were made.
 - `docs/`: tutorials that explain the code. [Reading the Python font tools](docs/python-font-tools.md) and [From a push to the live page: GitHub Actions](docs/github-actions.md) both start from zero.
