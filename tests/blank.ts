@@ -14,7 +14,7 @@ for (const t of ['pdf-letter', 'pdf-a4', 'svg', 'png']) {
   await d.saveAs(f);
   if (t.startsWith('pdf')) {
     const x = execFileSync('pdftotext', [f, '-']).toString().replace(/\s+/g, ' ');
-    const n = (x.match(/\bRead\b/g) || []).length;
+    const n = (x.match(/\bpages\b/g) || []).length;
     const clean = x.includes('Mandala Compass © 2026 Doris Huang') && x.startsWith('My Mandala') && n === 8 && !/heart of|Name this|Add a|Write|Area/.test(x);
     ok(`${t} ${n}`, clean);
   }

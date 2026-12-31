@@ -17,7 +17,7 @@ const SIMPLIFIED = [...'们这个为说时会来对没还过样让从开关门�
 const example = fs.readFileSync(`${SITE}example.zh-Hant.json`, 'utf8');
 const written = fs.readFileSync(new URL('../src/words/zh-Hant.ts', import.meta.url), 'utf8').replace(/^\s*\/\/.*$/gm, '') + example + fs.readFileSync(new URL('../src/themes.ts', import.meta.url), 'utf8');
 ok(`no Simplified Chinese ${SIMPLIFIED.filter(c => written.includes(c))}`, !SIMPLIFIED.some(c => written.includes(c)) && !written.includes('您'));
-ok('the example has 8 prompts of its own', new Set(JSON.parse(example).prompts.filter((t: string) => t && !zh.startPrompts.includes(t))).size === 8);
+ok('the example has the starting prompts, in both', [[example, zh], [fs.readFileSync(`${SITE}example.json`, 'utf8'), en]].every(([t, w]) => JSON.parse(t as string).prompts.join() === (w as typeof en).startPrompts.join()));
 
 // ---------- Which language it opens in ----------
 const b = await chromium.launch({ args: ['--font-render-hinting=none'] });

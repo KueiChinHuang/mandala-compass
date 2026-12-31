@@ -10,8 +10,8 @@ export const en = {
   centreHint: 'What’s at the heart of this?', // shown while the centre is empty, never printed
   // The third level: one set of 8 small titles shared by every area. The page calls them prompts. Eight empty strings: start with none.
   startPrompts: [
-    'Take a course or training', 'Read a book or magazine', 'Watch a film or series', 'Listen to a podcast',
-    'Connect with someone new', 'Join a book club or study group with friends', 'Do something fun and playful', '',
+    'Put on my student hat', 'Get lost in pages', 'Popcorn time!', 'Snacks for my ears',
+    'Collect a new human', 'Water my people', 'Be a goofball', 'Sloth mode',
   ],
   blankHint: 'one small step you’d love to take', // in an empty cell whose prompt is blank, never in a download
   writeHere: 'Write here',

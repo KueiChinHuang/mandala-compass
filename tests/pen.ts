@@ -57,7 +57,7 @@ const count = (s: string, x: string) => s.split(x).length - 1;
 let t = await get('empty');
 ok(
   'empty: small titles only',
-  count(t, 'Read') === 8 && t.startsWith('MyMandala') && t.includes('MandalaCompass©2026DorisHuang') && !/heart|Name|Adda|Area/.test(t),
+  count(t, 'pages') === 8 && t.startsWith('MyMandala') && t.includes('MandalaCompass©2026DorisHuang') && !/heart|Name|Adda|Area/.test(t),
 );
 await open(FEW);
 t = await get('few');
