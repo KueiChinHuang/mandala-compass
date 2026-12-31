@@ -144,13 +144,13 @@ await Promise.all([[1366, 900], [820, 1180], [390, 844], [320, 568]].map(async (
     ok(`${name}: ${await p.textContent('#toast span')}`, name.startsWith('範例：自在的一年 ') && name.endsWith(end));
     if (end.endsWith('pdf')) {
       const text = execFileSync('pdftotext', [f, '-']).toString().replace(/\s+/g, '');
-      ok(`${id} words, credit and language`, text.includes('曼陀羅心羅盤©2026DorisHuang') && text.includes('一頭栽進書裡') && fs.readFileSync(f, 'latin1').includes('/Lang (zh-Hant)'));
+      ok(`${id} words, credit and language`, text.includes('曼陀羅心羅盤©2026DorisHuang') && text.includes('嗑書時間') && fs.readFileSync(f, 'latin1').includes('/Lang (zh-Hant)'));
       const fonts = execFileSync('pdffonts', [f]).toString();
       ok(`${id} Traditional Chinese font`, /NotoSansTC/.test(fonts) && !/NotoSans(SC|JP|KR)/.test(fonts));
     }
     if (id === 'md') {
       const text = fs.readFileSync(f, 'utf8');
-      ok('Markdown in Chinese', text.includes('曼陀羅心羅盤') && text.includes('## 方向 1：休息玩樂') && text.includes('- **一頭栽進書裡：** 讀二十分鐘小說'));
+      ok('Markdown in Chinese', text.includes('曼陀羅心羅盤') && text.includes('## 方向 1：休息玩樂') && text.includes('- **嗑書時間：** 讀二十分鐘小說'));
     }
   }
   await p.context().close();

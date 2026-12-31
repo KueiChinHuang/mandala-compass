@@ -1,6 +1,7 @@
 // The Traditional Chinese words, as people write in Taiwan. They are written afresh in the spirit of the English, not
 // translated line by line: short sentences, plain verbs, 你 only where it is needed and never 您.
 // An area is 方向, one of the 8 directions of the compass. A prompt is 靈感, an action is 小事.
+// The starting prompts are everyday Taiwanese phrases with the same idea as the English ones, not translations.
 // words has the same list as en.ts. page has the words of site/index.html, by the name in data-words, data-label or data-tip.
 import type { Words } from './en.js';
 
@@ -12,8 +13,8 @@ export const words: Words = {
   title: '我的曼陀羅',
   centreHint: '心裡最在意什麼？',
   startPrompts: [
-    '戴上學生帽', '一頭栽進書裡', '爆米花時間！', '餵耳朵吃點心',
-    '收集一個新人類', '幫我的人澆澆水', '當個傻瓜', '樹懶模式',
+    '偷學一招', '嗑書時間', '追劇配鹹酥雞', '耳朵吃好料',
+    '新朋友 +1', '自己人揪起來', '我是來亂的', '耍廢無罪',
   ],
   blankHint: '一件你很想試試的小事',
   writeHere: '寫在這裡',
