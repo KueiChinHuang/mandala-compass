@@ -23,7 +23,7 @@ These changes are already on the live page.
 - To move an area or a prompt without dragging, select its dots and choose what it trades places with.
 - What you write is easier to read, on the page and in every download: darker, under smaller, lighter prompts. Area names stand out most: larger, bolder and darker than before.
 - Four short steps at the top show how to begin, and how to keep what you write.
-- The browser tab has its own icon, a small mandala. So does your home screen, if you add the page to an iPhone or iPad.
+- The browser tab has its own icon, a round compass with a colour for each of the eight areas. So does your home screen, if you add the page to an iPhone or iPad.
 - The browser tab shows your sheet's title.
 - Downloads are named after your sheet's title, with the date and time.
 - On a phone, the first tap after moving something always counts.
