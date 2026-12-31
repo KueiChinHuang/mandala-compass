@@ -75,7 +75,7 @@ const jobs = [
   (async () => {
     const p = await open(1440, 790);
     const name = (s: string) => p.getAttribute(s, 'aria-label');
-    ok('names in own words', (await name('.block[data-at="0"]')) === 'Rest & play' && (await name('#item-0-1')) === 'Read a book or magazine, Rest & play');
+    ok('names in own words', (await name('.block[data-at="0"]')) === 'Rest & play' && (await name('#item-0-1')) === 'Get lost in pages, Rest & play');
     await p.fill('#name-0', 'Slow days');
     await p.fill('#prompt-0-1', 'Read');
     ok('names follow', (await name('.block[data-at="0"]')) === 'Slow days' && (await name('#item-0-1')) === 'Read, Slow days' && (await name('#item-1-1')).startsWith('Read, '));

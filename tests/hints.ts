@@ -1,9 +1,11 @@
 // The hint under a blank prompt: whole at every size and lettering, moves with it, stops when a prompt is added, never in a download. The starting prompts fit too.
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
-import { BASE, chromium, finish, ok, OUT } from './setup.ts';
+import { en } from '../src/words/en.ts';
+import { BASE, chromium, finish, ok, OUT, SAMPLE } from './setup.ts';
 
 const HINT = 'one small step you’d love to take';
+const ONE_BLANK = JSON.stringify({ ...SAMPLE, title: '', centre: '', prompts: [...en.startPrompts.slice(0, 7), ''], areas: SAMPLE.areas.map(() => ({ name: '', free: false, freeText: '', items: Array(8).fill('') })) });
 const b = await chromium.launch();
 await Promise.all(
   [
@@ -24,6 +26,13 @@ await Promise.all(
     await p.goto(BASE);
     await p.waitForTimeout(400);
     const wide = w >= 700;
+    if (wide) {
+      const cut = await p.evaluate(() => [...document.querySelectorAll('.cell.item .prompt')].filter(t => t.scrollHeight > t.clientHeight + 1).map(t => t.id));
+      ok(`${w} starting prompts whole ${cut}`, !cut.length);
+    }
+    // Every starting prompt has words, so this opens a page with a blank last one
+    await p.setInputFiles('#file', { name: 'a.json', mimeType: 'application/json', buffer: Buffer.from(ONE_BLANK) });
+    await p.click('#toast button');
     if (!wide) {
       await p.click('#open-0');
       await p.waitForTimeout(200);

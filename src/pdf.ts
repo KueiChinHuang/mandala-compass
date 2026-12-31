@@ -3,7 +3,8 @@
 import bidiFactory, { type Levels } from './lib/bidi.js';
 import type * as HarfBuzz from './lib/harfbuzz-index.js';
 import type { Sheet } from './file.js';
-import { CREDIT, DEFAULT_TITLE, PLACES } from './settings.js';
+import { language, words } from './language.js';
+import { PLACES } from './settings.js';
 import { LETTERINGS, letteringOf, type Lettering } from './letterings.js';
 import { themeOf } from './themes.js';
 
@@ -514,7 +515,7 @@ export async function makePicture(doc: Sheet, type: 'svg' | 'png'): Promise<Resu
   return { blob, small };
 }
 
-const titleOf = (doc: Sheet) => doc.title.trim() || DEFAULT_TITLE;
+const titleOf = (doc: Sheet) => doc.title.trim() || words.title;
 
 async function layOut<Op>(page: Page<Op>, doc: Sheet, W: number, H: number, form = SHEET): Promise<string[]> { // returns the places whose text prints small
   const small: string[] = [], { areas, centre } = themeOf(doc.theme), { margin, thin, wide, top, bottom, pad, size } = form;
@@ -532,24 +533,24 @@ async function layOut<Op>(page: Page<Op>, doc: Sheet, W: number, H: number, form
     return tiny;
   };
 
-  if (await write('H1', titleOf(doc), margin, form.titleAt, W - margin * 2, 26.2, centre.text, size.title, true, true)) small.push('the title');
+  if (await write('H1', titleOf(doc), margin, form.titleAt, W - margin * 2, 26.2, centre.text, size.title, true, true)) small.push(words.place.title);
   const [mx, my] = corner(4);
   const [ox, oy] = spot(mx, my, 4);
   tile(ox, oy, cw, ch, centre.light, centre.strong, 1.2);
-  if (await write('P', doc.centre, ox, oy, cw, ch, centre.text, size.centre, true, true)) small.push('the centre');
+  if (await write('P', doc.centre, ox, oy, cw, ch, centre.text, size.centre, true, true)) small.push(words.place.centre);
 
   for (const [i, area] of doc.areas.entries()) {
-    const c = areas[i]!, label = area.name.trim() || `area ${i + 1}`;
+    const c = areas[i]!, label = area.name.trim() || words.place.area(i + 1);
     const [bx, by] = corner(PLACES[i]!), [cx, cy] = spot(mx, my, PLACES[i]!), [nx, ny] = spot(bx, by, 4);
     page.section();
     tile(cx, cy, cw, ch, c.strong, c.edge);
-    if (await write(null, area.name, cx, cy, cw, ch, c.name, size.name, true, true)) small.push(`the name of area ${i + 1}`); // read once, in its own area
+    if (await write(null, area.name, cx, cy, cw, ch, c.name, size.name, true, true)) small.push(words.place.name(i + 1)); // read once, in its own area
     if (area.free) {
       const nh = ch * 0.5;
       tile(bx, by, bw, nh, c.strong, c.edge);
       await write('H2', area.name, bx, by, bw, nh, c.name, size.name, true, true);
       tile(bx, by + nh + thin, bw, bh - nh - thin, c.light, c.edge);
-      if (await write('P', area.freeText, bx, by + nh + thin, bw, bh - nh - thin, c.action, size.open)) small.push(`the open box in ${label}`);
+      if (await write('P', area.freeText, bx, by + nh + thin, bw, bh - nh - thin, c.action, size.open)) small.push(words.place.openBox(label));
     } else {
       tile(nx, ny, cw, ch, c.strong, c.edge);
       await write('H2', area.name, nx, ny, cw, ch, c.name, size.name, true, true);
@@ -566,12 +567,12 @@ async function layOut<Op>(page: Page<Op>, doc: Sheet, W: number, H: number, form
         }
         const a = await write('P', head, x, y, cw, most, c.prompt, prompt, false), used = under(page.height);
         const b = await write('P', item, x, y + used, cw, ch - used, c.action, head ? size.item : size.open);
-        if (a || b) small.push(`“${head || `place ${k + 1}`}” in ${label}`);
+        if (a || b) small.push(words.place.item(head, k + 1, label));
       }
     }
   }
 
-  await write(null, CREDIT, margin, H - bottom + 7.4, W - margin * 2, 16, '#857264', size.credit, false, true); // clear of the chart, and of the edge printers can't reach
+  await write(null, words.credit, margin, H - bottom + 7.4, W - margin * 2, 16, '#857264', size.credit, false, true); // clear of the chart, and of the edge printers can't reach
   return small;
 }
 
@@ -612,7 +613,7 @@ export async function makePDF(doc: Sheet, paper: Paper | 'pen'): Promise<Result>
   w.set(tree, `<< /Type /StructTreeRoot /K [${whole} 0 R] /ParentTree << /Nums [0 [${owners.map(n => `${n} 0 R`).join(' ')}]] >> /ParentTreeNextKey 1 >>`);
   w.set(leaf, `<< /Type /Page /Parent ${pages} 0 R /StructParents 0 /Tabs /S /MediaBox [0 0 ${W} ${H}] /Resources << /Font << ${fontRefs.join(' ')} >> /XObject << ${picRefs.join(' ')} >> >> /Contents ${content} 0 R >>`);
   w.set(pages, `<< /Type /Pages /Kids [${leaf} 0 R] /Count 1 >>`);
-  const root = w.add(`<< /Type /Catalog /Pages ${pages} 0 R /Lang (en) /MarkInfo << /Marked true >> /StructTreeRoot ${tree} 0 R /ViewerPreferences << /DisplayDocTitle true >> >>`);
+  const root = w.add(`<< /Type /Catalog /Pages ${pages} 0 R /Lang (${language.code}) /MarkInfo << /Marked true >> /StructTreeRoot ${tree} 0 R /ViewerPreferences << /DisplayDocTitle true >> >>`);
   const info = w.add(`<< /Title <FEFF${utf16(titleOf(doc))}> >>`);
   return { blob: w.finish(root, info), small };
 }

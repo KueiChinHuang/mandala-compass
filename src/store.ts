@@ -1,8 +1,9 @@
 // The sheet that is open, what is selected, and the steps that Undo brings back. It lives only in this open page.
 // The parts of the page change the sheet through here, and listen here to know when to draw themselves again.
 import { $, say } from './dom.js';
-import { blank, hasWords, read, write, type Sheet } from './file.js';
-import { WORD } from './settings.js';
+import { blank, hasWords, read, translated, write, type Sheet } from './file.js';
+import { language, words } from './language.js';
+import { DEFAULT_LETTERING } from './letterings.js';
 
 export type Tab = 'areas' | 'prompts';
 export interface Selection { area: number | null; item: number | null }
@@ -20,7 +21,6 @@ interface Events {
 
 const STEPS = 200; // how many Undo remembers
 const PAUSE = 1200; // milliseconds; typing in one field without a longer pause is one step
-export const Word = WORD.one.charAt(0).toUpperCase() + WORD.one.slice(1);
 
 class Store {
   doc: Sheet = blank();
@@ -31,9 +31,9 @@ class Store {
   example: string | null = null; // the example as it was opened; until it is changed, there is nothing of the person's own in it
 
   private readonly events = new EventTarget();
-  private readonly exported = new Set([write(this.doc)]); // every state that is also in a JSON file, and the blank page
-  private readonly past: string[] = [];
-  private readonly future: string[] = [];
+  private exported = new Set([write(this.doc)]); // every state that is also in a JSON file, and the blank page
+  private past: string[] = [];
+  private future: string[] = [];
   private current = write(this.doc);
   private lastField: string | null = null;
   private lastTime = 0;
@@ -48,10 +48,12 @@ class Store {
   fit(): void { this.tell('fit', undefined); }
 
   // ---------- About the sheet ----------
-  title(i: number): string { return this.area(i).name.trim() || `Area ${i + 1}`; }
-  promptName(k: number): string { return this.prompt(k).trim() || `${Word} ${k + 1}`; }
+  title(i: number): string { return this.area(i).name.trim() || words.area(i + 1); }
+  promptName(k: number): string { return this.prompt(k).trim() || words.prompt(k + 1); }
   area(i: number) { return this.doc.areas[i]!; }
   prompt(k: number): string { return this.doc.prompts[k]!; }
+  // How it looks in this language. The sheet keeps the lettering someone chose, for when they come back to it.
+  get lettering(): string { return language.letterings ? this.doc.lettering : DEFAULT_LETTERING; }
   get text(): string { return write(this.doc); }
   // There are words here that no JSON file has
   get changed(): boolean { return hasWords(this.doc) && !this.exported.has(this.text); }
@@ -82,8 +84,8 @@ class Store {
     if (id) $(id)?.focus({ preventScroll: true });
     say(word);
   }
-  undo(): void { this.travel(this.past, this.future, 'Undone'); }
-  redo(): void { this.travel(this.future, this.past, 'Redone'); }
+  undo(): void { this.travel(this.past, this.future, words.undone); }
+  redo(): void { this.travel(this.future, this.past, words.redone); }
 
   // ---------- Changes ----------
   typed(field: string): void {
@@ -106,7 +108,7 @@ class Store {
     this.log();
     this.draw();
     this.tell('trade', { kind: 'area', from: a, to: b });
-    say(`${this.title(b)} is now in place ${b + 1} of 8`);
+    say(words.areaMoved(this.title(b), b + 1));
   }
   // A small title is shared, so it moves in every area and takes what is written under it along.
   swapPrompts(area: number | null, a: number, b: number): void {
@@ -116,7 +118,7 @@ class Store {
     this.log();
     this.draw();
     this.tell('trade', { kind: 'prompt', from: a, to: b });
-    say(`${this.promptName(b)} moved to place ${b + 1} of 8 in every area`);
+    say(words.promptMoved(this.promptName(b), b + 1));
   }
   // Moves a small title if there is one, otherwise the area
   swap(area: number | null, item: number | null, to: number): void {
@@ -130,13 +132,25 @@ class Store {
     this.log();
     this.sel = { area: i, item: null };
     this.draw();
-    say(on ? 'One open box. What you wrote in the small boxes is kept.' : '8 small boxes. What you wrote in them is back.');
+    say(on ? words.nowOpenBox : words.nowSmallBoxes);
   }
   // Another sheet, as one step that Undo brings back
   replace(next: Sheet, back = true): void { // back: to the whole chart
     this.doc = next;
     this.log();
     if (back) { this.sel = { area: null, item: null }; this.open = null; }
+    this.draw();
+  }
+
+  // After a change of language. It is not a step of its own, so the steps before it change along.
+  translate(): void {
+    const change = (text: string) => write(translated(read(text)));
+    this.past = this.past.map(change);
+    this.future = this.future.map(change);
+    this.exported = new Set([...this.exported].map(change));
+    this.example &&= change(this.example);
+    this.doc = translated(this.doc);
+    this.current = this.text; this.lastField = null;
     this.draw();
   }
 

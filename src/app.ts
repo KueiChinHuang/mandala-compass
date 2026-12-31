@@ -1,6 +1,7 @@
 // Starts the page: chooses the layout, and joins the buttons in index.html to what they do. Each part is in parts/.
-import { $, the } from './dom.js';
+import { $, say, the } from './dom.js';
 import './glide.js';
+import { language, LANGUAGES, setLanguage, showWords, words, type Language } from './language.js';
 import { paint } from './look.js';
 import { openExample, openFile } from './opening.js';
 import './parts/area-panel.js';
@@ -12,7 +13,6 @@ import { MandalaChart } from './parts/mandala-chart.js';
 import { MandalaList } from './parts/mandala-list.js';
 import './parts/style-picker.js';
 import { closePanel } from './popover.js';
-import { APP_NAME } from './settings.js';
 import { store } from './store.js';
 
 // The phone layout, also for a phone on its side and a computer zoomed in to about 200%. The same words as in style.css.
@@ -83,7 +83,7 @@ for (const type of ['keydown', 'keyup'] as const) addEventListener(type, e => {
 // ---------- The browser tab ----------
 const nameTab = () => {
   const name = store.doc.title.trim();
-  document.title = name ? `${name} – ${APP_NAME}` : APP_NAME;
+  document.title = name ? `${name} – ${words.name}` : words.name;
 };
 store.on('draw', nameTab);
 store.on('words', nameTab);
@@ -102,7 +102,33 @@ file.addEventListener('change', () => {
 });
 for (const id of ['clear-open', 'more-clear']) the(id).addEventListener('click', () => document.querySelector<ClearDialog>('clear-dialog')!.open());
 
+// ---------- Language ----------
+// A link for each language, in that language. It changes the open page, so nothing people wrote is lost.
+const links = [...the('language').querySelectorAll('a')];
+const markLink = () => { for (const a of links) if (a.lang === language.code) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); };
+async function change(next: Language): Promise<void> {
+  const example = store.text === store.example;
+  setLanguage(next);
+  markLink();
+  the('toast').hidden = true; // it is in the language before
+  store.translate();
+  if (example) await openExample(true);
+}
+for (const a of links) a.addEventListener('click', e => {
+  if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return; // opens the link in a new tab or window
+  e.preventDefault();
+  const next = LANGUAGES.find(l => l.code === a.lang)!;
+  if (next === language) return;
+  // One page fades into the other, where the browser can and the person doesn't mind movement
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (still || !document.startViewTransition) void change(next); else document.startViewTransition(() => change(next));
+  // So the address can be shared or kept. A page shown inside another one may not change it, and works without.
+  try { history.replaceState(null, '', a.href); } catch { /* the link still works */ }
+  say(next.words.language);
+});
+
 // ---------- Start ----------
-document.querySelector('h1')!.textContent = APP_NAME;
+showWords();
+markLink();
 store.draw();
 void document.fonts.ready.then(() => store.fit());

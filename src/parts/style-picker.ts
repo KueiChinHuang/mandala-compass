@@ -1,6 +1,7 @@
 // <style-picker>: the Style button, and the colours and letterings it opens.
 // It stands outside the sheet, because the sheet shows only what the files will show.
 import { $, el, tint, the } from '../dom.js';
+import { language, words } from '../language.js';
 import { LETTERINGS } from '../letterings.js';
 import { family } from '../look.js';
 import { closePanel, isOpen, openPanel } from '../popover.js';
@@ -30,7 +31,7 @@ function choice(part: 'theme' | 'lettering', x: { id: string; name: string }, lo
     for (const b of e.currentTarget.parentElement!.parentElement!.querySelectorAll(`[id^=${part}-]`)) b.setAttribute('aria-pressed', String(b === e.currentTarget));
   } } }, look, x.name);
 }
-const row = (name: string, buttons: HTMLElement[]) => [el('span', { textContent: name }), el('div', {}, ...buttons)];
+const row = (name: string, buttons: HTMLElement[], className = '') => [el('span', { textContent: name }), el('div', { className }, ...buttons)];
 
 export class StylePicker extends Part {
   protected connected(signal: AbortSignal): void {
@@ -40,9 +41,9 @@ export class StylePicker extends Part {
   }
   private open(button: HTMLElement): void {
     const rows = [...new Set(THEMES.map(t => t.row))];
-    const box = el('div', { className: 'pop styles', role: 'group', 'aria-label': 'Style' },
-      ...rows.flatMap(r => row(r, THEMES.filter(t => t.row === r).map(t => choice('theme', t, swatch(t), `${t.name} colours`)))),
-      ...row('Lettering', LETTERINGS.map(l => choice('lettering', l, letters(family(l)), `${l.name} lettering`))));
+    const box = el('div', { className: 'pop styles', role: 'group', 'aria-label': words.style },
+      ...rows.flatMap(r => row(words[r], THEMES.filter(t => t.row === r).map(t => ({ id: t.id, name: t.name[language.code], look: swatch(t) })).map(t => choice('theme', t, t.look, words.coloursChosen(t.name))))),
+      ...(language.letterings ? row(words.lettering, LETTERINGS.map(l => choice('lettering', l, letters(family(l)), words.letteringChosen(l.name))), 'letters-row') : []));
     this.append(box);
     // On a phone, under the small chart, so it stays in view while the style changes
     if (!store.wide) box.style.top = `${the('app').querySelector('.frame')!.getBoundingClientRect().bottom - this.getBoundingClientRect().top + 6}px`;

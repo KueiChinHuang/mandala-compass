@@ -6,6 +6,10 @@ What you would notice when using Mandala Compass, newest first.
 
 These changes are already on the live page.
 
+- The page is also in Traditional Chinese, as 曼陀羅心羅盤, with its own example. It opens in your browser's language, and the link at the top switches at any time. What you wrote stays as it is; only starting prompts you haven't changed switch along.
+- The prompts you start with are more playful, such as "Get lost in pages" and "Sloth mode", and there are 8 of them now. The example has the same ones, with more concrete steps. A file you saved before keeps its own prompts.
+- Each language has its own link to share: add `?lang=zh-Hant` or `?lang=en` to the address.
+- A line of Chinese or Japanese keeps the usual size and wraps, instead of getting smaller first.
 - When two areas or two prompts trade places, they glide past each other, so you can see what moved. They stay still if your device is set to reduce motion.
 - When you move an area with the keyboard, its dots and arrows no longer end up hidden behind the bar.
 - The words on the sheet are larger, in taller boxes with more room to write. A long text gets smaller only in its own box, until all of it fits.

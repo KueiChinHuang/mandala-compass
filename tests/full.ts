@@ -55,7 +55,7 @@ const b = await chromium.launch();
   );
   await p.keyboard.press('Escape');
   ok('pop closed', (await p.locator('.pop').count()) === 0 && (await p.evaluate(() => document.activeElement.id)) === 'grip-0-4');
-  ok('title moved in another area', (await p.inputValue('#prompt-3-4')) === 'Take a course or training');
+  ok('title moved in another area', (await p.inputValue('#prompt-3-4')) === 'Put on my student hat');
   ok('button moves item', (await p.inputValue('#item-0-4')) === 'Nap');
   await p.focus('#grip-0-4');
   await p.keyboard.press('ArrowRight');
@@ -113,7 +113,7 @@ const b = await chromium.launch();
   ok(
     'title edit shared',
     await p.evaluate(() =>
-      [0, 1, 2, 3, 4, 5, 6].every(i => document.querySelector<HTMLTextAreaElement>(`#prompt-${i}-2`).value === 'Watch a film or series slowly'),
+      [0, 1, 2, 3, 4, 5, 6].every(i => document.querySelector<HTMLTextAreaElement>(`#prompt-${i}-2`).value === 'Popcorn time! slowly'),
     ),
   );
   await imp(S);
@@ -366,6 +366,10 @@ const b = await chromium.launch();
   ok('phone undo', (await p.inputValue('#item-2-0')) === '');
   await p.tap('#redo');
   ok('phone redo', (await p.inputValue('#item-2-0')) === 'kite');
+  await p.tap('#edit-prompts');
+  await p.fill('#prompt-null-7', '');
+  await p.tap('#tab-areas');
+  await p.tap('#open-2');
   await p.tap('#add-7');
   ok('add a title opens it', (await p.evaluate(() => document.activeElement.id)) === 'prompt-null-7');
   await p.evaluate(() => (document.activeElement as HTMLElement).blur());
@@ -393,7 +397,7 @@ const b = await chromium.launch();
   for (let i = 1; i <= 6; i++) await T('touchMove', g.x + 20 + i, g.y + 20 + ((h.y + 10 - g.y) * i) / 6);
   await T('touchEnd');
   await p.waitForTimeout(800);
-  ok('touch drag', (await p.inputValue('#prompt-null-2')) === 'Take a course or training');
+  ok('touch drag', (await p.inputValue('#prompt-null-2')) === 'Put on my student hat');
   await p.screenshot({ path: OUT + 'n0.png', fullPage: true });
   await p.tap('#tab-areas');
   await p.screenshot({ path: OUT + 'n2.png', fullPage: true });
