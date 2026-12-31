@@ -17,7 +17,7 @@ const SIMPLIFIED = [...'们这个为说时会来对没还过样让从开关门�
 const example = fs.readFileSync(`${SITE}example.zh-Hant.json`, 'utf8');
 const written = fs.readFileSync(new URL('../src/words/zh-Hant.ts', import.meta.url), 'utf8').replace(/^\s*\/\/.*$/gm, '') + example + fs.readFileSync(new URL('../src/themes.ts', import.meta.url), 'utf8');
 ok(`no Simplified Chinese ${SIMPLIFIED.filter(c => written.includes(c))}`, !SIMPLIFIED.some(c => written.includes(c)) && !written.includes('您'));
-ok('the example has the starting prompts', JSON.stringify(JSON.parse(example).prompts) === JSON.stringify(zh.startPrompts));
+ok('the example has 8 prompts of its own', new Set(JSON.parse(example).prompts.filter((t: string) => t && !zh.startPrompts.includes(t))).size === 8);
 
 // ---------- Which language it opens in ----------
 const b = await chromium.launch({ args: ['--font-render-hinting=none'] });
@@ -144,13 +144,13 @@ await Promise.all([[1366, 900], [820, 1180], [390, 844], [320, 568]].map(async (
     ok(`${name}: ${await p.textContent('#toast span')}`, name.startsWith('範例：自在的一年 ') && name.endsWith(end));
     if (end.endsWith('pdf')) {
       const text = execFileSync('pdftotext', [f, '-']).toString().replace(/\s+/g, '');
-      ok(`${id} words, credit and language`, text.includes('曼陀羅心羅盤©2026DorisHuang') && text.includes('讀一本書或雜誌') && fs.readFileSync(f, 'latin1').includes('/Lang (zh-Hant)'));
+      ok(`${id} words, credit and language`, text.includes('曼陀羅心羅盤©2026DorisHuang') && text.includes('一頭栽進書裡') && fs.readFileSync(f, 'latin1').includes('/Lang (zh-Hant)'));
       const fonts = execFileSync('pdffonts', [f]).toString();
       ok(`${id} Traditional Chinese font`, /NotoSansTC/.test(fonts) && !/NotoSans(SC|JP|KR)/.test(fonts));
     }
     if (id === 'md') {
       const text = fs.readFileSync(f, 'utf8');
-      ok('Markdown in Chinese', text.includes('曼陀羅心羅盤') && text.includes('## 方向 1：休息玩樂') && text.includes('- **讀一本書或雜誌：** 讀本小說'));
+      ok('Markdown in Chinese', text.includes('曼陀羅心羅盤') && text.includes('## 方向 1：休息玩樂') && text.includes('- **一頭栽進書裡：** 讀二十分鐘小說'));
     }
   }
   await p.context().close();

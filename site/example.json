@@ -6,14 +6,14 @@
   "title": "An example: a year of ease",
   "centre": "Live with ease",
   "prompts": [
-    "Take a course or training",
-    "Read a book or magazine",
-    "Watch a film or series",
-    "Listen to a podcast",
-    "Connect with someone new",
-    "Join a book club or study group with friends",
-    "Do something fun and playful",
-    ""
+    "Put on my student hat",
+    "Get lost in pages",
+    "Popcorn time!",
+    "Snacks for my ears",
+    "Collect a new human",
+    "Water my people",
+    "Be a goofball",
+    "Sloth mode"
   ],
   "areas": [
     {
@@ -22,13 +22,13 @@
       "freeText": "",
       "items": [
         "",
-        "One novel, just for pleasure",
-        "Frieren: Beyond Journey’s End, under a blanket",
-        "Nothing Much Happens, at bedtime",
-        "Invite someone new to board game night",
-        "The Gifts of Imperfection, over soup",
-        "Dance badly in the kitchen",
-        "Notice one delightful moment a day"
+        "Read a novel for 20 minutes, phone away",
+        "Frieren on Friday night, under a blanket",
+        "Nothing Much Happens, in bed at ten",
+        "Invite one new person to board game night",
+        "The Gifts of Imperfection, over soup with two friends",
+        "Dance badly while the rice cooks",
+        "Drink tea by the window for ten minutes"
       ]
     },
     {
@@ -37,13 +37,13 @@
       "freeText": "",
       "items": [
         "",
-        "Vibe, by Adam Grant",
-        "Little Miss Sunshine with a friend",
-        "The Curiosity Shop, then talk about it",
-        "Learn one neighbour’s name, and say hi again",
-        "Nonviolent Communication, a chapter at a time",
-        "Cook dinner together, even if it burns",
-        "Text one friend I miss"
+        "Vibe by Adam Grant, ten pages a night",
+        "Little Miss Sunshine and popcorn with a friend",
+        "The Curiosity Shop, on a walk together",
+        "Ask the neighbour upstairs their name",
+        "Nonviolent Communication, a chapter each Sunday",
+        "Make dumplings, eat the ugliest first",
+        "Sit on a bench with a friend, no phones"
       ]
     },
     {
@@ -51,14 +51,14 @@
       "free": false,
       "freeText": "",
       "items": [
-        "Continue somatic dance class at my favourite studio",
-        "Valley of Giants, one story at a time",
-        "The Dawn Wall",
-        "For the Love of Climbing, on the way to the rock",
-        "Talk to one new person in somatic dance class, and keep in touch",
-        "A day climbing outside with friends",
-        "Dance like fire, air, water and earth",
-        "Touch rock, breathe, feel at home"
+        "Somatic dance at my favourite studio, once a week",
+        "Valley of Giants, one story before bed",
+        "The Dawn Wall, while I stretch",
+        "For the Love of Climbing, on the drive to the rock",
+        "Invite one person for tea after dance class",
+        "Climb outside with two friends and sandwiches",
+        "Dance one song like fire, one like water",
+        "Lie on a warm rock for ten slow breaths"
       ]
     },
     {
@@ -66,14 +66,14 @@
       "free": false,
       "freeText": "",
       "items": [
-        "A language class, for the joy of it",
-        "A biography of someone curious",
-        "My Octopus Teacher",
-        "People I (Mostly) Admire, one episode",
-        "Find a language exchange partner, and keep chatting",
+        "Learn to order a coffee in a new language",
+        "Ten pages about Marie Curie’s life",
+        "My Octopus Teacher, with the lights off",
+        "People I (Mostly) Admire, while I wash up",
+        "Chat with a language partner for 30 minutes",
         "",
-        "Learn one song in another language",
-        "Look up one thing I’m curious about, for five minutes"
+        "Sing in another language in the shower",
+        "Watch the clouds, and look nothing up"
       ]
     },
     {
@@ -81,14 +81,14 @@
       "free": false,
       "freeText": "",
       "items": [
-        "Red Teaming LLM Applications, a short course",
-        "Not with a Bug, But with a Sticker",
-        "Coded Bias",
-        "Darknet Diaries, one story",
-        "Meet one person at an OWASP meetup, and stay in touch",
-        "The Developer’s Playbook for Large Language Model Security",
-        "Try to outsmart Gandalf, the AI password game",
-        "Learn one new AI security word"
+        "Red Teaming LLM Applications, lesson one",
+        "Not with a Bug, But with a Sticker, ten pages",
+        "Coded Bias, then note one surprise",
+        "Darknet Diaries, on the way to work",
+        "Say hi to one person at an OWASP meetup",
+        "The Developer’s Playbook for Large Language Model Security, over lunch",
+        "Trick Gandalf, the AI game, into telling me a password",
+        "Eat lunch slowly outside, laptop closed"
       ]
     },
     {
@@ -97,13 +97,13 @@
       "freeText": "",
       "items": [
         "",
-        "Braiding Sweetgrass",
-        "Erin Brockovich",
-        "Kind World, one short story",
-        "Meet one fellow volunteer, and swap numbers",
+        "Braiding Sweetgrass, one essay in the park",
+        "Erin Brockovich, with tissues ready",
+        "Kind World, while I make breakfast",
+        "Swap numbers with one fellow volunteer",
         "",
-        "Leave a kind note for a stranger",
-        "Give one hour of my time, when I have the energy for it"
+        "Hide a kind note in a library book",
+        "Take a weekend off from helping, and nap"
       ]
     },
     {
@@ -111,14 +111,14 @@
       "free": false,
       "freeText": "",
       "items": [
-        "Learn to repot a plant",
-        "Real Simple magazine, from the library",
-        "Soul, on the sofa",
-        "Clutterbug, one episode while tidying",
-        "Swap plant cuttings with a new neighbour, and share how they grow",
+        "Repot one plant with a ten-minute video",
+        "Real Simple from the library, try one idea",
+        "Soul on the sofa, with popcorn",
+        "Clutterbug, while I empty one drawer",
+        "Give a new neighbour a plant cutting",
         "",
-        "Rearrange one corner, just to see",
-        "Make one cosy spot to sit"
+        "Swap two pictures on the wall",
+        "Sit by the window under a blanket"
       ]
     },
     {
