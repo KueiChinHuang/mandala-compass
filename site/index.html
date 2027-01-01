@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- The browser itself holds the page to its promise: only its own files run, no text is read as code, and nothing is sent to another site. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; media-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
 <title>Mandala Compass</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="icons/icon-32.png" sizes="32x32">
@@ -86,6 +86,10 @@
   <h2 data-words="origin">Where this comes from</h2>
   <p data-words="origin1">In high school, Shohei Ohtani filled in a sheet like this one. Around his baseball dream he also made room for character and luck, with small things like picking up litter and reading books. The format grew from Japanese mandala charts, which place one idea at the centre and let everything else unfold around it.</p>
   <p data-words="origin2">An independent project, not connected to Shohei Ohtani or the makers of those charts.</p>
+  <h2 data-words="film">See how it works</h2>
+  <p data-words="filmText">Half a minute, with soft music and no talking.</p>
+  <!-- Each language has its own film: src/language.ts adds its address and first picture. It is fetched only when someone plays it. -->
+  <video id="film" controls playsinline preload="none" width="1600" height="900" aria-label="A short film: filling in a sheet, moving an area, changing the colours, and downloading it" data-label="filmLabel"></video>
   <p data-words="licence">© 2026 Doris Huang. Free to use and share under the MIT licence.</p>
 </footer>
 <toast-message id="toast" role="status" hidden><span></span><button aria-label="Close this message" data-label="closeLabel" data-words="close">Close</button></toast-message>

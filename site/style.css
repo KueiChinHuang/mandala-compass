@@ -94,6 +94,7 @@ main { scroll-margin-top: 66px; max-width: 1500px; margin: auto; padding: 0 20px
 #about { max-width: 640px; margin: 8px auto 0; padding: 20px 20px 40px; font-size: 15px; color: var(--soft); }
 #about h2 { margin: 24px 0 8px; font-size: 18px; font-weight: 600; color: var(--ink); }
 #about p { margin: 0 0 10px; text-wrap: pretty; }
+#film { display: block; width: 100%; height: auto; margin: 14px 0 24px; border-radius: 14px; background: #EFE8DF; box-shadow: 0 0 0 1px var(--line); }
 
 /* the chart is always a sheet of white paper */
 .sheet { font-family: var(--lettering), var(--ui); position: relative; background: #fff; border-radius: 16px; padding: 1.4cqw; }
